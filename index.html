@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>DCL·Lab — Diagramas de Cuerpo Libre</title>
+<meta name="description" content="Simulador interactivo de Diagramas de Cuerpo Libre: teoría, práctica y ejercicios generados al instante.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --chalk-bg: #16241C;
+  --chalk-bg-2: #1D3226;
+  --paper: #F6F1E3;
+  --paper-2: #EDE6D2;
+  --ink: #1E2A22;
+  --chalk-white: #F4F1E8;
+  --accent: #FFD166;
+  --accent-ink: #3A2A00;
+  --peso: #FF6B6B;
+  --normal: #4ECDC4;
+  --tension: #95E06C;
+  --aplicada: #FFD166;
+  --friccion: #C084FC;
+  --elastica: #60A5FA;
+  --grid-line: rgba(244,241,232,0.07);
+  --shadow: 0 18px 40px rgba(0,0,0,0.35);
+  --radius: 18px;
+  --maxw: 1180px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--chalk-bg);
+  color:var(--chalk-white);
+  font-family:'Space Grotesk', sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  margin:0 0 .4em 0;
+  letter-spacing:-0.01em;
+}
+p{margin:0 0 1em 0;}
+.mono{font-family:'IBM Plex Mono', monospace;}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;}
+::selection{background:var(--accent); color:var(--accent-ink);}
+
+.chalk-texture{
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+
+/* ---------- NAV ---------- */
+.navbar{
+  position:sticky; top:0; z-index:100;
+  background:rgba(22,36,28,0.88);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(244,241,232,0.08);
+}
+.nav-inner{
+  max-width:var(--maxw); margin:0 auto; padding:14px 24px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.brand{
+  font-family:'IBM Plex Mono', monospace;
+  font-weight:600; font-size:1.15rem; letter-spacing:.02em;
+  display:flex; align-items:center; gap:8px; text-decoration:none;
+}
+.brand .dot{color:var(--accent);}
+.nav-links{
+  display:flex; gap:28px; list-style:none; margin:0; padding:0;
+}
+.nav-links a{
+  text-decoration:none; font-size:.95rem; font-weight:500;
+  color:var(--chalk-white); opacity:.85;
+  padding:6px 2px; border-bottom:2px solid transparent;
+  transition:opacity .2s, border-color .2s;
+}
+.nav-links a:hover{opacity:1; border-color:var(--accent);}
+.nav-toggle{
+  display:none; background:none; border:1px solid rgba(244,241,232,.3);
+  border-radius:8px; width:40px; height:36px; cursor:pointer;
+  color:var(--chalk-white); font-size:1.2rem;
+}
+section{scroll-margin-top:74px;}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  position:relative; overflow:hidden;
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:.95rem;
+  padding:13px 24px; border-radius:999px; border:2px solid transparent;
+  cursor:pointer; text-decoration:none; transition:transform .15s ease, box-shadow .2s ease;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--accent); color:var(--accent-ink);}
+.btn-primary:hover{box-shadow:0 8px 22px rgba(255,209,102,.35); transform:translateY(-2px);}
+.btn-outline{border-color:rgba(244,241,232,.4); color:var(--chalk-white); background:transparent;}
+.btn-outline:hover{border-color:var(--chalk-white); transform:translateY(-2px);}
+.btn-small{padding:9px 16px; font-size:.85rem;}
+.ripple{
+  position:absolute; border-radius:50%; background:rgba(255,255,255,.5);
+  transform:scale(0); animation:ripple .55s ease-out forwards; pointer-events:none;
+}
+@keyframes ripple{ to{ transform:scale(3); opacity:0; } }
+
+/* ---------- HERO ---------- */
+.hero{
+  padding:64px 0 60px;
+  position:relative;
+}
+.hero-grid{
+  display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center;
+}
+.eyebrow{
+  font-family:'IBM Plex Mono', monospace; text-transform:uppercase; letter-spacing:.14em;
+  font-size:.75rem; color:var(--accent); margin-bottom:14px; display:block;
+}
+.hero h1{font-size:clamp(2.1rem, 4.4vw, 3.4rem); line-height:1.06;}
+.hero h1 em{font-style:italic; color:var(--accent);}
+.hero p.lead{font-size:1.08rem; color:rgba(244,241,232,.82); max-width:46ch;}
+.hero-ctas{display:flex; gap:14px; flex-wrap:wrap; margin-top:8px;}
+.hero-visual{
+  background:var(--chalk-bg-2); border-radius:var(--radius);
+  border:1px solid rgba(244,241,232,.08);
+  padding:20px; box-shadow:var(--shadow);
+}
+.hero-visual svg{width:100%; height:auto;}
+.hero-caption{
+  text-align:center; font-family:'IBM Plex Mono', monospace; font-size:.78rem;
+  color:rgba(244,241,232,.55); margin-top:10px;
+}
+
+.draw-line{ stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1s ease forwards var(--delay, 0s); }
+@keyframes draw{ to{ stroke-dashoffset:0; } }
+.fade-in-block{ opacity:0; animation: fadeUp .6s ease forwards .1s; }
+@keyframes fadeUp{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+/* ---------- SECTION HEAD ---------- */
+.section{padding:78px 0;}
+.section-head{max-width:60ch; margin-bottom:40px;}
+.section-head .eyebrow{color:var(--accent);}
+.section-head h2{font-size:clamp(1.6rem,3vw,2.3rem);}
+.section-head p{color:rgba(244,241,232,.75);}
+.section-alt{background:var(--chalk-bg-2);}
+
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
+.reveal.in-view{opacity:1; transform:translateY(0);}
+
+/* ---------- THEORY ---------- */
+.theory-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
+}
+.theory-card{
+  background:var(--paper); color:var(--ink); border-radius:16px;
+  overflow:hidden; cursor:pointer; box-shadow:0 10px 26px rgba(0,0,0,.25);
+  transition:transform .2s ease;
+}
+.theory-card:hover{transform:translateY(-4px);}
+.theory-head{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:18px 20px;
+}
+.theory-head h3{font-size:1.05rem; margin:0;}
+.theory-head .plus{font-family:'IBM Plex Mono',monospace; font-size:1.2rem; color:#8a7a4a; transition:transform .25s ease;}
+.theory-card.open .plus{transform:rotate(45deg);}
+.theory-body{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+.theory-body-inner{padding:0 20px 20px; border-top:1px dashed rgba(30,42,34,.2);}
+.formula{
+  font-family:'IBM Plex Mono', monospace; font-size:1.15rem; font-weight:600;
+  background:var(--paper-2); display:inline-block; padding:8px 14px; border-radius:8px; margin:12px 0 8px;
+}
+.theory-body p{font-size:.92rem; color:#4a4132; margin:0;}
+
+/* ---------- SIMULATOR / EXERCISES SHARED PANEL UI ---------- */
+.panel{
+  background:var(--paper); color:var(--ink); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:22px;
+}
+.sim-layout{display:grid; grid-template-columns:1.3fr 1fr; gap:22px; align-items:start;}
+canvas.dcl-canvas{
+  width:100%; height:360px; display:block; border-radius:14px;
+  background:
+    linear-gradient(rgba(30,42,34,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30,42,34,.06) 1px, transparent 1px),
+    var(--paper-2);
+  background-size:24px 24px;
+  touch-action:none;
+  cursor:grab;
+}
+.canvas-hint{
+  font-family:'IBM Plex Mono', monospace; font-size:.75rem; color:#6b6250;
+  margin-top:8px; text-align:center;
+}
+.force-form{
+  display:grid; grid-template-columns:1.3fr .8fr .8fr auto; gap:8px; margin-bottom:14px;
+}
+.force-form select, .force-form input{
+  font-family:'Space Grotesk',sans-serif; font-size:.88rem;
+  border:1px solid rgba(30,42,34,.25); border-radius:8px; padding:9px 10px;
+  background:#fff; color:var(--ink); width:100%;
+}
+.force-form label{font-size:.68rem; font-family:'IBM Plex Mono',monospace; text-transform:uppercase; color:#6b6250; display:block; margin-bottom:4px;}
+.force-list{list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:6px; max-height:150px; overflow:auto;}
+.force-list li{
+  display:flex; align-items:center; gap:10px; background:var(--paper-2);
+  border-radius:8px; padding:7px 10px; font-size:.85rem;
+}
+.force-list .dot{width:10px; height:10px; border-radius:50%; flex-shrink:0;}
+.force-list .fl-text{flex:1;}
+.force-list button{
+  border:none; background:transparent; color:#a33; cursor:pointer; font-size:1rem; line-height:1;
+  padding:2px 6px; border-radius:6px;
+}
+.force-list button:hover{background:rgba(170,51,51,.12);}
+.empty-hint{font-size:.85rem; color:#8a8064; padding:8px 0;}
+.resultant{
+  font-family:'IBM Plex Mono', monospace; font-size:.9rem;
+  background:var(--ink); color:var(--paper); border-radius:10px; padding:12px 14px;
+}
+.resultant .ok{color:#8CE99A; font-weight:600;}
+.resultant .warn{color:#FFD166; font-weight:600;}
+.resultant .muted{color:rgba(246,241,227,.55);}
+.btn-row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+
+/* ---------- EXERCISES ---------- */
+.ex-topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+.score-chip{
+  font-family:'IBM Plex Mono', monospace; font-size:.82rem;
+  background:var(--chalk-bg-2); border:1px solid rgba(244,241,232,.15);
+  padding:8px 14px; border-radius:999px;
+}
+.ex-card{}
+.ex-header{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:6px;}
+.ex-counter{font-family:'IBM Plex Mono',monospace; font-size:.75rem; color:#8a8064; text-transform:uppercase; letter-spacing:.08em;}
+.ex-nav{display:flex; gap:8px;}
+.icon-btn{
+  border:1px solid rgba(30,42,34,.2); background:#fff; color:var(--ink);
+  width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1rem;
+  display:flex; align-items:center; justify-content:center;
+}
+.icon-btn:disabled{opacity:.35; cursor:not-allowed;}
+.ex-statement{font-size:1.02rem; margin-bottom:14px;}
+.given-table{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:18px;}
+.given-row{background:var(--paper-2); border-radius:8px; padding:8px 12px; font-size:.85rem; display:flex; justify-content:space-between; gap:8px;}
+.given-row strong{font-family:'IBM Plex Mono',monospace;}
+.feedback{margin-top:14px; border-radius:10px; padding:0; font-size:.88rem; transition:padding .2s ease;}
+.feedback.show{padding:14px 16px;}
+.feedback.good{background:rgba(140,233,154,.18); border:1px solid rgba(140,233,154,.5);}
+.feedback.bad{background:rgba(255,107,107,.14); border:1px solid rgba(255,107,107,.4); animation:shake .4s ease;}
+.feedback ul{margin:6px 0 0; padding-left:18px;}
+.feedback .fb-status{font-weight:700;}
+@keyframes shake{ 10%,90%{transform:translateX(-2px);} 20%,80%{transform:translateX(3px);} 30%,50%,70%{transform:translateX(-5px);} 40%,60%{transform:translateX(5px);} }
+.ex-dots{display:flex; gap:6px; justify-content:center; margin-top:16px;}
+.ex-dots span{width:7px; height:7px; border-radius:50%; background:rgba(30,42,34,.2);}
+.ex-dots span.active{background:var(--accent-ink); background:var(--ink);}
+
+/* ---------- FOOTER ---------- */
+footer{padding:40px 0 60px; text-align:center; color:rgba(244,241,232,.5); font-size:.85rem;}
+footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;}
+  .theory-grid{grid-template-columns:1fr 1fr;}
+  .sim-layout{grid-template-columns:1fr;}
+}
+@media (max-width:640px){
+  .nav-links{
+    position:absolute; top:100%; left:0; right:0; background:var(--chalk-bg);
+    flex-direction:column; gap:0; border-bottom:1px solid rgba(244,241,232,.1);
+    max-height:0; overflow:hidden; transition:max-height .3s ease;
+  }
+  .nav-links.open{max-height:300px;}
+  .nav-links a{display:block; padding:14px 24px; border-bottom:1px solid rgba(244,241,232,.06);}
+  .nav-toggle{display:block;}
+  .theory-grid{grid-template-columns:1fr;}
+  .force-form{grid-template-columns:1fr 1fr;}
+  .force-form button{grid-column:span 2;}
+  .section{padding:56px 0;}
+  canvas.dcl-canvas{height:300px;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#home" class="brand"><span class="dot">◆</span>DCL<span class="dot">·</span>Lab</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#teoria">Teoría</a></li>
+      <li><a href="#simulador">Simulador</a></li>
+      <li><a href="#ejercicios">Ejercicios</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">☰</button>
+  </div>
+</nav>
+
+<header class="hero chalk-texture" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Física · Mecánica newtoniana</span>
+      <h1>Aprende a <em>leer</em> las fuerzas de cualquier cuerpo.</h1>
+      <p class="lead">Un espacio para entender, construir y practicar Diagramas de Cuerpo Libre: la teoría justa, un simulador para experimentar y ejercicios que se generan al instante.</p>
+      <div class="hero-ctas">
+        <a href="#simulador" class="btn btn-primary">Ir al simulador</a>
+        <a href="#teoria" class="btn btn-outline">Ver la teoría</a>
+      </div>
+    </div>
+    <div class="hero-visual fade-in-block">
+      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="mk-peso" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#FF6B6B"/></marker>
+          <marker id="mk-normal" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#4ECDC4"/></marker>
+          <marker id="mk-aplicada" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#FFD166"/></marker>
+        </defs>
+        <g opacity="0.35">
+          <line x1="0" y1="60" x2="300" y2="60" stroke="#F4F1E8" stroke-width="1"/>
+          <line x1="0" y1="120" x2="300" y2="120" stroke="#F4F1E8" stroke-width="1"/>
+          <line x1="0" y1="180" x2="300" y2="180" stroke="#F4F1E8" stroke-width="1"/>
+        </g>
+        <rect x="130" y="120" width="40" height="40" rx="4" fill="#F4F1E8" opacity="0.9"/>
+        <text x="150" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#16241C">m</text>
+
+        <line x1="150" y1="160" x2="150" y2="220" stroke="#FF6B6B" stroke-width="3" marker-end="url(#mk-peso)" class="draw-line" style="--len:60; --delay:.2s"/>
+        <text x="158" y="215" font-family="IBM Plex Mono" font-size="12" fill="#FF6B6B">W</text>
+
+        <line x1="150" y1="120" x2="150" y2="75" stroke="#4ECDC4" stroke-width="3" marker-end="url(#mk-normal)" class="draw-line" style="--len:45; --delay:.5s"/>
+        <text x="158" y="80" font-family="IBM Plex Mono" font-size="12" fill="#4ECDC4">N</text>
+
+        <line x1="170" y1="140" x2="230" y2="140" stroke="#FFD166" stroke-width="3" marker-end="url(#mk-aplicada)" class="draw-line" style="--len:60; --delay:.8s"/>
+        <text x="195" y="132" font-family="IBM Plex Mono" font-size="12" fill="#FFD166">F</text>
+      </svg>
+      <p class="hero-caption">un cuerpo, tres fuerzas — así empieza todo DCL</p>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== TEORÍA ===================== -->
+<section id="teoria" class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Fundamentos</span>
+      <h2>La teoría, en fórmulas</h2>
+      <p>Seis ideas cubren la mayoría de los problemas de equilibrio y dinámica de un solo cuerpo. Toca cada tarjeta para expandirla.</p>
+    </div>
+    <div class="theory-grid" id="theoryGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== SIMULADOR ===================== -->
+<section id="simulador" class="section section-alt chalk-texture">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Práctica libre</span>
+      <h2>Simulador de fuerzas</h2>
+      <p>Agrega fuerzas sobre el bloque y arrastra la punta de cada flecha para cambiar su magnitud y dirección. La resultante se calcula en vivo.</p>
+    </div>
+    <div class="panel sim-layout reveal">
+      <div>
+        <canvas class="dcl-canvas" id="simCanvas"></canvas>
+        <p class="canvas-hint">Arrastra la punta de una flecha para ajustarla · toca para seleccionar</p>
+      </div>
+      <div>
+        <div class="force-form" id="simForm">
+          <div><label>Fuerza</label><select id="simType"></select></div>
+          <div><label>N</label><input type="number" id="simMag" value="10" min="0.5" step="0.5"></div>
+          <div><label>Grados</label><input type="number" id="simAngle" value="90" min="0" max="360" step="1"></div>
+          <div style="display:flex; align-items:end;"><button class="btn btn-primary btn-small" id="simAdd" style="width:100%; justify-content:center;">Agregar</button></div>
+        </div>
+        <ul class="force-list" id="simList"></ul>
+        <div class="resultant" id="simResultant"></div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-small" id="simClear">Limpiar diagrama</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EJERCICIOS ===================== -->
+<section id="ejercicios" class="section chalk-texture">
+  <div class="wrap">
+    <div class="ex-topbar reveal">
+      <div class="section-head" style="margin-bottom:0;">
+        <span class="eyebrow">Ponte a prueba</span>
+        <h2 style="margin-bottom:0;">Ejercicios generados</h2>
+      </div>
+      <span class="score-chip" id="scoreDisplay">Sin intentos todavía</span>
+    </div>
+
+    <div class="panel ex-card reveal" id="exCard">
+      <div class="ex-header">
+        <div>
+          <span class="ex-counter" id="exCounter">Ejercicio 1</span>
+          <h3 id="exTitle" style="margin:2px 0 0;"></h3>
+        </div>
+        <div class="ex-nav">
+          <button class="icon-btn" id="prevExBtn" aria-label="Ejercicio anterior">←</button>
+          <button class="icon-btn" id="nextExBtn" aria-label="Siguiente ejercicio">→</button>
+        </div>
+      </div>
+      <p class="ex-statement" id="exStatement"></p>
+      <div class="given-table" id="exGiven"></div>
+
+      <div class="sim-layout">
+        <div>
+          <canvas class="dcl-canvas" id="exCanvas"></canvas>
+          <p class="canvas-hint">Construye el DCL con las fuerzas que correspondan</p>
+        </div>
+        <div>
+          <div class="force-form" id="exForm">
+            <div><label>Fuerza</label><select id="exType"></select></div>
+            <div><label>N</label><input type="number" id="exMag" value="10" min="0.5" step="0.5"></div>
+            <div><label>Grados</label><input type="number" id="exAngle" value="90" min="0" max="360" step="1"></div>
+            <div style="display:flex; align-items:end;"><button class="btn btn-primary btn-small" id="exAdd" style="width:100%; justify-content:center;">Agregar</button></div>
+          </div>
+          <ul class="force-list" id="exList"></ul>
+          <div class="resultant" id="exResultant"></div>
+          <div class="btn-row">
+            <button class="btn btn-outline btn-small" id="exClear">Limpiar</button>
+            <button class="btn btn-primary btn-small" id="exVerify">Verificar</button>
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="exFeedback"></div>
+    </div>
+    <div class="ex-dots" id="exDots"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand"><span class="dot">◆</span>DCL<span class="dot">·</span>Lab</div>
+  <p>Hecho para practicar equilibrio y fuerzas — toca, arrastra y resuelve.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ NAV ============ */
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', function(){
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){ navLinks.classList.remove('open'); });
+  });
+
+  /* ============ RIPPLE ============ */
+  document.querySelectorAll('.btn').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      var rect = btn.getBoundingClientRect();
+      var span = document.createElement('span');
+      var size = Math.max(rect.width, rect.height);
+      span.className = 'ripple';
+      span.style.width = span.style.height = size + 'px';
+      span.style.left = ((e.clientX || rect.left + rect.width/2) - rect.left - size/2) + 'px';
+      span.style.top = ((e.clientY || rect.top + rect.height/2) - rect.top - size/2) + 'px';
+      btn.appendChild(span);
+      setTimeout(function(){ span.remove(); }, 600);
+    });
+  });
+
+  /* ============ SCROLL REVEAL ============ */
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in-view'); io.unobserve(en.target); }
+      });
+    }, {threshold:.12});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  }
+
+  /* ============ FORCE TYPES ============ */
+  var FORCE_TYPES = {
+    peso:     {label:'Peso',      symbol:'W',  color:'#FF6B6B', defAngle:270},
+    normal:   {label:'Normal',    symbol:'N',  color:'#4ECDC4', defAngle:90},
+    tension:  {label:'Tensión',   symbol:'T',  color:'#95E06C', defAngle:90},
+    aplicada: {label:'Aplicada',  symbol:'F',  color:'#FFD166', defAngle:0},
+    friccion: {label:'Fricción',  symbol:'f',  color:'#C084FC', defAngle:180},
+    elastica: {label:'Elástica',  symbol:'Fe', color:'#60A5FA', defAngle:90}
+  };
+
+  function populateTypeSelect(sel){
+    sel.innerHTML = '';
+    Object.keys(FORCE_TYPES).forEach(function(key){
+      var opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = FORCE_TYPES[key].label + ' (' + FORCE_TYPES[key].symbol + ')';
+      sel.appendChild(opt);
+    });
+  }
+
+  /* ============ THEORY ============ */
+  var THEORY = [
+    {title:'Primera Ley de Newton', formula:'ΣF = 0', text:'Si un cuerpo está en reposo o se mueve a velocidad constante, la suma de todas las fuerzas que actúan sobre él es cero: está en equilibrio.'},
+    {title:'Segunda Ley de Newton', formula:'ΣF = m · a', text:'Cuando la fuerza neta no es cero, el cuerpo acelera en la misma dirección de esa fuerza resultante, proporcional a su masa.'},
+    {title:'Peso (W)', formula:'W = m · g', text:'Es la fuerza con la que la gravedad atrae al cuerpo. Siempre apunta verticalmente hacia abajo. g ≈ 9.8 m/s².'},
+    {title:'Normal (N)', formula:'N ⟂ superficie', text:'Fuerza de contacto que una superficie ejerce sobre el cuerpo, siempre perpendicular a esa superficie, evitando que se atraviesen.'},
+    {title:'Fricción (f)', formula:'f = μ · N', text:'Se opone al movimiento o intento de movimiento relativo entre superficies. μ es el coeficiente de fricción entre ambas.'},
+    {title:'Plano inclinado', formula:'N = m·g·cosθ · | · Pₓ = m·g·senθ', text:'El peso se descompone en un eje paralelo y otro perpendicular al plano para simplificar el análisis del equilibrio.'}
+  ];
+
+  var theoryGrid = document.getElementById('theoryGrid');
+  THEORY.forEach(function(item){
+    var card = document.createElement('div');
+    card.className = 'theory-card';
+    card.innerHTML =
+      '<div class="theory-head"><h3>' + item.title + '</h3><span class="plus">+</span></div>' +
+      '<div class="theory-body"><div class="theory-body-inner">' +
+        '<div class="formula mono">' + item.formula + '</div>' +
+        '<p>' + item.text + '</p>' +
+      '</div></div>';
+    var body = card.querySelector('.theory-body');
+    card.querySelector('.theory-head').addEventListener('click', function(){
+      var isOpen = card.classList.contains('open');
+      // close others for a cleaner accordion feel
+      theoryGrid.querySelectorAll('.theory-card.open').forEach(function(c){
+        if(c !== card){ c.classList.remove('open'); c.querySelector('.theory-body').style.maxHeight = 0; }
+      });
+      if(isOpen){
+        card.classList.remove('open');
+        body.style.maxHeight = 0;
+      } else {
+        card.classList.add('open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+    });
+    theoryGrid.appendChild(card);
+  });
+
+  /* ============ FORCE CANVAS ENGINE ============ */
+  function ForceCanvas(canvasEl, onChange){
+    this.canvas = canvasEl;
+    this.ctx = canvasEl.getContext('2d');
+    this.forces = [];
+    this.scale = 4.2;
+    this.dragId = null;
+    this.onChange = onChange || function(){};
+    var self = this;
+    this._resize = function(){ self.setupSize(); };
+    window.addEventListener('resize', this._resize);
+    this.setupSize();
+    this.bindEvents();
+  }
+  ForceCanvas.prototype.setupSize = function(){
+    var rect = this.canvas.getBoundingClientRect();
+    this.canvas.width = Math.max(280, rect.width);
+    this.canvas.height = rect.height || 320;
+    this.cx = this.canvas.width / 2;
+    this.cy = this.canvas.height / 2;
+    this.draw();
+  };
+  ForceCanvas.prototype.addForce = function(f){
+    f.id = 'f' + Math.random().toString(36).slice(2, 9);
+    this.forces.push(f);
+    this.draw();
+    this.onChange();
+    return f.id;
+  };
+  ForceCanvas.prototype.removeForce = function(id){
+    this.forces = this.forces.filter(function(f){ return f.id !== id; });
+    this.draw();
+    this.onChange();
+  };
+  ForceCanvas.prototype.clear = function(){
+    this.forces = [];
+    this.draw();
+    this.onChange();
+  };
+  ForceCanvas.prototype.maxLen = function(){
+    return Math.min(this.canvas.width, this.canvas.height) * 0.42;
+  };
+  ForceCanvas.prototype.getTip = function(f){
+    var rad = f.angleDeg * Math.PI / 180;
+    var len = Math.min(f.magnitude * this.scale, this.maxLen());
+    return { x: this.cx + Math.cos(rad) * len, y: this.cy - Math.sin(rad) * len };
+  };
+  ForceCanvas.prototype.draw = function(){
+    var ctx = this.ctx;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    var s = 38;
+    ctx.fillStyle = 'rgba(30,42,34,0.85)';
+    ctx.strokeStyle = '#1E2A22';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(this.cx - s/2, this.cy - s/2, s, s, 5); } else { ctx.rect(this.cx - s/2, this.cy - s/2, s, s); }
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F6F1E3';
+    ctx.font = '600 12px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('m', this.cx, this.cy);
+
+    var self = this;
+    this.forces.forEach(function(f){
+      var tip = self.getTip(f);
+      self.drawArrow(self.cx, self.cy, tip.x, tip.y, f.color);
+      ctx.fillStyle = f.color;
+      ctx.font = '700 12px "Space Grotesk", sans-serif';
+      ctx.textAlign = (tip.x >= self.cx) ? 'left' : 'right';
+      ctx.textBaseline = 'middle';
+      var lx = tip.x + (tip.x >= self.cx ? 8 : -8);
+      var ly = tip.y - 10;
+      ctx.fillText(f.label + ' (' + f.magnitude.toFixed(1) + 'N)', lx, ly);
+    });
+  };
+  ForceCanvas.prototype.drawArrow = function(x1, y1, x2, y2, color){
+    var ctx = this.ctx;
+    var headlen = 11;
+    var angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI/6), y2 - headlen * Math.sin(angle - Math.PI/6));
+    ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI/6), y2 - headlen * Math.sin(angle + Math.PI/6));
+    ctx.closePath(); ctx.fill();
+  };
+  ForceCanvas.prototype.findNear = function(x, y){
+    var found = null, mind = 22;
+    var self = this;
+    this.forces.forEach(function(f){
+      var tip = self.getTip(f);
+      var d = Math.hypot(tip.x - x, tip.y - y);
+      if(d < mind){ mind = d; found = f; }
+    });
+    return found;
+  };
+  ForceCanvas.prototype.posFromEvent = function(e){
+    var rect = this.canvas.getBoundingClientRect();
+    var cx = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+    var cy = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+    return { x: cx - rect.left, y: cy - rect.top };
+  };
+  ForceCanvas.prototype.bindEvents = function(){
+    var self = this;
+    function start(e){
+      var p = self.posFromEvent(e);
+      var f = self.findNear(p.x, p.y);
+      if(f){ self.dragId = f.id; self.canvas.style.cursor = 'grabbing'; e.preventDefault(); }
+    }
+    function move(e){
+      if(!self.dragId) return;
+      e.preventDefault();
+      var p = self.posFromEvent(e);
+      var f = self.forces.find(function(ff){ return ff.id === self.dragId; });
+      if(!f) return;
+      var dx = p.x - self.cx, dy = self.cy - p.y;
+      var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      if(ang < 0) ang += 360;
+      f.angleDeg = Math.round(ang);
+      var mag = Math.hypot(dx, dy) / self.scale;
+      f.magnitude = Math.max(0.5, Math.min(mag, self.maxLen() / self.scale));
+      self.draw();
+      self.onChange();
+    }
+    function end(){ self.dragId = null; self.canvas.style.cursor = 'grab'; }
+    this.canvas.addEventListener('mousedown', start);
+    this.canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    this.canvas.addEventListener('touchstart', start, {passive:false});
+    this.canvas.addEventListener('touchmove', move, {passive:false});
+    this.canvas.addEventListener('touchend', end);
+  };
+
+  /* ============ SHARED UI HELPERS ============ */
+  function renderList(listEl, inst){
+    listEl.innerHTML = '';
+    if(inst.forces.length === 0){
+      var li = document.createElement('li');
+      li.className = 'empty-hint';
+      li.style.background = 'transparent';
+      li.textContent = 'Todavía no agregaste fuerzas.';
+      listEl.appendChild(li);
+      return;
+    }
+    inst.forces.forEach(function(f){
+      var li = document.createElement('li');
+      var dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = f.color;
+      var text = document.createElement('span'); text.className = 'fl-text';
+      text.textContent = f.label + ' — ' + f.magnitude.toFixed(1) + ' N a ' + Math.round(f.angleDeg) + '°';
+      var del = document.createElement('button'); del.textContent = '×'; del.setAttribute('aria-label', 'Eliminar fuerza');
+      del.addEventListener('click', function(){ inst.removeForce(f.id); });
+      li.appendChild(dot); li.appendChild(text); li.appendChild(del);
+      listEl.appendChild(li);
+    });
+  }
+  function updateResultant(el, inst){
+    if(inst.forces.length === 0){
+      el.innerHTML = '<span class="muted">Agrega fuerzas para calcular la resultante (ΣF).</span>';
+      return;
+    }
+    var fx = 0, fy = 0;
+    inst.forces.forEach(function(f){
+      var r = f.angleDeg * Math.PI / 180;
+      fx += f.magnitude * Math.cos(r);
+      fy += f.magnitude * Math.sin(r);
+    });
+    var mag = Math.hypot(fx, fy);
+    var ang = Math.atan2(fy, fx) * 180 / Math.PI; if(ang < 0) ang += 360;
+    if(mag < 0.3){
+      el.innerHTML = '<span class="ok">✓ En equilibrio</span> — ΣF ≈ 0 N';
+    } else {
+      el.innerHTML = '<span class="warn">⚠ No está en equilibrio</span> — ΣF = ' + mag.toFixed(1) + ' N a ' + ang.toFixed(0) + '°';
+    }
+  }
+  function wireForceForm(prefix, inst, listEl, resultantEl){
+    var sel = document.getElementById(prefix + 'Type');
+    var mag = document.getElementById(prefix + 'Mag');
+    var ang = document.getElementById(prefix + 'Angle');
+    var addBtn = document.getElementById(prefix + 'Add');
+    populateTypeSelect(sel);
+    sel.addEventListener('change', function(){
+      ang.value = FORCE_TYPES[sel.value].defAngle;
+    });
+    ang.value = FORCE_TYPES[sel.value].defAngle;
+    addBtn.addEventListener('click', function(){
+      var typeKey = sel.value;
+      var m = parseFloat(mag.value);
+      var a = parseFloat(ang.value);
+      if(isNaN(m) || m <= 0){ mag.focus(); return; }
+      if(isNaN(a)){ a = FORCE_TYPES[typeKey].defAngle; }
+      a = ((a % 360) + 360) % 360;
+      inst.addForce({
+        typeKey: typeKey,
+        label: FORCE_TYPES[typeKey].label,
+        magnitude: m,
+        angleDeg: a,
+        color: FORCE_TYPES[typeKey].color
+      });
+    });
+  }
+
+  /* ============ SIMULATOR ============ */
+  var simList = document.getElementById('simList');
+  var simResultant = document.getElementById('simResultant');
+  var simInst = new ForceCanvas(document.getElementById('simCanvas'), function(){
+    renderList(simList, simInst);
+    updateResultant(simResultant, simInst);
+  });
+  renderList(simList, simInst);
+  updateResultant(simResultant, simInst);
+  wireForceForm('sim', simInst, simList, simResultant);
+  document.getElementById('simClear').addEventListener('click', function(){ simInst.clear(); });
+
+  /* ============ EXERCISES ============ */
+  var G = 9.8;
+  function rnd(min, max, dec){
+    dec = dec || 0;
+    var v = Math.random() * (max - min) + min;
+    return +v.toFixed(dec);
+  }
+
+  function genHanging(){
+    var m = rnd(2, 10, 1), w = +(m * G).toFixed(1);
+    return {
+      title: 'Masa colgante en equilibrio',
+      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> cuelga en reposo de una cuerda vertical sujeta al techo. Construye su diagrama de cuerpo libre.',
+      given: [['Masa (m)', m + ' kg'], ['Gravedad (g)', '9.8 m/s²']],
+      correctForces: [
+        {type:'peso', magnitude:w, angleDeg:270},
+        {type:'tension', magnitude:w, angleDeg:90}
+      ]
+    };
+  }
+  function genAtRest(){
+    var m = rnd(1, 8, 1), w = +(m * G).toFixed(1);
+    return {
+      title: 'Bloque en reposo',
+      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> descansa inmóvil sobre una mesa horizontal. No hay ninguna otra fuerza aplicada. Representa su DCL.',
+      given: [['Masa (m)', m + ' kg'], ['Gravedad (g)', '9.8 m/s²']],
+      correctForces: [
+        {type:'peso', magnitude:w, angleDeg:270},
+        {type:'normal', magnitude:w, angleDeg:90}
+      ]
+    };
+  }
+  function genConstVel(){
+    var m = rnd(2, 9, 1), F = rnd(5, 25, 1), w = +(m * G).toFixed(1);
+    return {
+      title: 'Movimiento a velocidad constante',
+      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> se desliza a velocidad constante sobre una superficie horizontal, empujado por una fuerza horizontal de <strong>' + F + ' N</strong>. Como la velocidad es constante, el bloque está en equilibrio. Dibuja el DCL completo.',
+      given: [['Masa (m)', m + ' kg'], ['Fuerza aplicada (F)', F + ' N']],
+      correctForces: [
+        {type:'peso', magnitude:w, angleDeg:270},
+        {type:'normal', magnitude:w, angleDeg:90},
+        {type:'aplicada', magnitude:F, angleDeg:0},
+        {type:'friccion', magnitude:F, angleDeg:180}
+      ]
+    };
+  }
+  function genIncline(){
+    var m = rnd(2, 8, 1), theta = rnd(20, 50, 0), w = +(m * G).toFixed(1);
+    var rad = theta * Math.PI / 180;
+    var N = +(w * Math.cos(rad)).toFixed(1);
+    var T = +(w * Math.sin(rad)).toFixed(1);
+    return {
+      title: 'Bloque en plano inclinado',
+      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> está en reposo sobre un plano inclinado sin fricción de <strong>' + theta + '°</strong>, sostenido por una cuerda paralela a la superficie del plano. Construye su DCL.',
+      given: [['Masa (m)', m + ' kg'], ['Ángulo del plano (θ)', theta + '°']],
+      correctForces: [
+        {type:'peso', magnitude:w, angleDeg:270},
+        {type:'normal', magnitude:N, angleDeg:90 + theta},
+        {type:'tension', magnitude:T, angleDeg:theta}
+      ]
+    };
+  }
+  function genAngledForce(){
+    var m = rnd(3, 10, 1), w = +(m * G).toFixed(1);
+    var theta = rnd(15, 40, 0);
+    var maxF = (0.7 * w) / Math.sin(theta * Math.PI / 180);
+    var F = rnd(5, Math.max(6, maxF), 1);
+    var N = +(w - F * Math.sin(theta * Math.PI / 180)).toFixed(1);
+    if(N < 0.5) N = 0.5;
+    return {
+      title: 'Fuerza aplicada en ángulo',
+      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> está sobre una superficie horizontal sin fricción y recibe una fuerza aplicada de <strong>' + F + ' N</strong> que forma un ángulo de <strong>' + theta + '°</strong> sobre la horizontal. El bloque permanece en contacto con la superficie. Dibuja el DCL.',
+      given: [['Masa (m)', m + ' kg'], ['Fuerza aplicada (F)', F + ' N'], ['Ángulo (θ)', theta + '°']],
+      correctForces: [
+        {type:'peso', magnitude:w, angleDeg:270},
+        {type:'aplicada', magnitude:F, angleDeg:theta},
+        {type:'normal', magnitude:N, angleDeg:90}
+      ]
+    };
+  }
+  var TEMPLATES = [genHanging, genAtRest, genConstVel, genIncline, genAngledForce];
+  function genExercise(){ return TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)](); }
+
+  var exList = document.getElementById('exList');
+  var exResultant = document.getElementById('exResultant');
+  var exInst = new ForceCanvas(document.getElementById('exCanvas'), function(){
+    renderList(exList, exInst);
+    updateResultant(exResultant, exInst);
+  });
+  wireForceForm('ex', exInst, exList, exResultant);
+  document.getElementById('exClear').addEventListener('click', function(){ exInst.clear(); });
+
+  var exHistory = [], exIndex = -1, totalScore = 0, attempts = 0;
+
+  function loadExercise(){
+    var ex = exHistory[exIndex];
+    document.getElementById('exTitle').textContent = ex.title;
+    document.getElementById('exStatement').innerHTML = ex.statement;
+    document.getElementById('exGiven').innerHTML = ex.given.map(function(pair){
+      return '<div class="given-row"><span>' + pair[0] + '</span><strong>' + pair[1] + '</strong></div>';
+    }).join('');
+    exInst.clear();
+    var fb = document.getElementById('exFeedback');
+    fb.className = 'feedback'; fb.innerHTML = '';
+    document.getElementById('exCounter').textContent = 'Ejercicio ' + (exIndex + 1);
+    document.getElementById('prevExBtn').disabled = exIndex <= 0;
+    renderDots();
+  }
+  function renderDots(){
+    var dots = document.getElementById('exDots');
+    dots.innerHTML = '';
+    var count = Math.max(exHistory.length, 1);
+    for(var i = 0; i < count; i++){
+      var d = document.createElement('span');
+      if(i === exIndex) d.className = 'active';
+      dots.appendChild(d);
+    }
+  }
+  function newExercise(){
+    exHistory.push(genExercise());
+    exIndex = exHistory.length - 1;
+    loadExercise();
+  }
+
+  document.getElementById('prevExBtn').addEventListener('click', function(){
+    if(exIndex > 0){ exIndex--; loadExercise(); }
+  });
+  document.getElementById('nextExBtn').addEventListener('click', function(){
+    if(exIndex < exHistory.length - 1){ exIndex++; loadExercise(); }
+    else { newExercise(); }
+  });
+
+  function verify(ex, inst){
+    var studentForces = inst.forces.slice();
+    var used = {};
+    var points = 0;
+    var details = [];
+    ex.correctForces.forEach(function(cf){
+      var best = null, bestErr = Infinity, bestIdx = -1;
+      studentForces.forEach(function(sf, idx){
+        if(used[idx]) return;
+        if(sf.typeKey !== cf.type) return;
+        var magErr = Math.abs(sf.magnitude - cf.magnitude) / cf.magnitude;
+        var angErr = Math.abs(sf.angleDeg - cf.angleDeg) % 360;
+        if(angErr > 180) angErr = 360 - angErr;
+        var err = magErr * 2 + angErr / 180;
+        if(err < bestErr){ bestErr = err; best = sf; bestIdx = idx; }
+      });
+      var typeLabel = FORCE_TYPES[cf.type].label;
+      if(!best){
+        details.push({status:'missing', text:'Falta la fuerza ' + typeLabel + ' (≈ ' + cf.magnitude + ' N).'});
+        return;
+      }
+      used[bestIdx] = true;
+      var magErr = Math.abs(best.magnitude - cf.magnitude) / cf.magnitude;
+      var angErr = Math.abs(best.angleDeg - cf.angleDeg) % 360;
+      if(angErr > 180) angErr = 360 - angErr;
+      if(magErr <= 0.15 && angErr <= 12){
+        points += 1;
+        details.push({status:'ok', text: typeLabel + ': correcto (' + best.magnitude.toFixed(1) + ' N, ' + Math.round(best.angleDeg) + '°).'});
+      } else {
+        points += 0.5;
+        details.push({status:'warn', text: typeLabel + ': dirección o magnitud imprecisa. Esperado ≈ ' + cf.magnitude + ' N a ' + cf.angleDeg + '°, pusiste ' + best.magnitude.toFixed(1) + ' N a ' + Math.round(best.angleDeg) + '°.'});
+      }
+    });
+    studentForces.forEach(function(sf, idx){
+      if(!used[idx]){
+        details.push({status:'extra', text:'Sobra una fuerza (' + FORCE_TYPES[sf.typeKey].label + ') que no corresponde a este problema.'});
+      }
+    });
+    var pct = Math.round((points / ex.correctForces.length) * 100);
+    return {pct: pct, details: details};
+  }
+
+  document.getElementById('exVerify').addEventListener('click', function(){
+    var ex = exHistory[exIndex];
+    if(!ex) return;
+    var res = verify(ex, exInst);
+    attempts += 1; totalScore += res.pct;
+    document.getElementById('scoreDisplay').textContent = Math.round(totalScore / attempts) + '% promedio · ' + attempts + ' intento' + (attempts === 1 ? '' : 's');
+
+    var icons = {ok:'✓', warn:'△', missing:'✕', extra:'!'};
+    var listHtml = res.details.map(function(d){
+      return '<li><span class="fb-status">' + icons[d.status] + '</span> ' + d.text + '</li>';
+    }).join('');
+    var fb = document.getElementById('exFeedback');
+    fb.className = 'feedback show ' + (res.pct >= 100 ? 'good' : 'bad');
+    fb.innerHTML = '<strong>' + (res.pct >= 100 ? '¡Diagrama correcto! 100%' : 'Puntaje: ' + res.pct + '%') + '</strong><ul>' + listHtml + '</ul>';
+  });
+
+  /* swipe on exercise card (ignore swipes starting on the canvas, which is used for dragging vectors) */
+  (function(){
+    var card = document.getElementById('exCard');
+    var startX = 0, startY = 0, tracking = false;
+    card.addEventListener('touchstart', function(e){
+      if(e.target.closest('canvas')) { tracking = false; return; }
+      tracking = true;
+      startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    }, {passive:true});
+    card.addEventListener('touchend', function(e){
+      if(!tracking) return;
+      tracking = false;
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){
+        if(dx < 0){ document.getElementById('nextExBtn').click(); }
+        else { document.getElementById('prevExBtn').click(); }
+      }
+    }, {passive:true});
+  })();
+
+  /* boot first exercise */
+  newExercise();
+
+})();
+</script>
+</body>
+</html>
