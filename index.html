@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>DCL·Lab — Diagramas de Cuerpo Libre</title>
-<meta name="description" content="Simulador interactivo de Diagramas de Cuerpo Libre: teoría, práctica y ejercicios generados al instante.">
+<meta name="description" content="Simulador interactivo de Diagramas de Cuerpo Libre: teoría, práctica y un examen de un solo intento con cartilla descargable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,13 +24,14 @@
   --aplicada: #FFD166;
   --friccion: #C084FC;
   --elastica: #60A5FA;
+  --good: #6FCF97;
+  --bad: #FF6B6B;
   --grid-line: rgba(244,241,232,0.07);
   --shadow: 0 18px 40px rgba(0,0,0,0.35);
   --radius: 18px;
   --maxw: 1180px;
 }
 *{box-sizing:border-box;}
-html{scroll-behavior:smooth;}
 body{
   margin:0;
   background:var(--chalk-bg);
@@ -63,7 +64,7 @@ a{color:inherit;}
 /* ---------- NAV ---------- */
 .navbar{
   position:sticky; top:0; z-index:100;
-  background:rgba(22,36,28,0.88);
+  background:rgba(22,36,28,0.92);
   backdrop-filter:blur(10px);
   border-bottom:1px solid rgba(244,241,232,0.08);
 }
@@ -75,24 +76,32 @@ a{color:inherit;}
   font-family:'IBM Plex Mono', monospace;
   font-weight:600; font-size:1.15rem; letter-spacing:.02em;
   display:flex; align-items:center; gap:8px; text-decoration:none;
+  background:none; border:none; color:inherit; cursor:pointer; padding:0;
 }
 .brand .dot{color:var(--accent);}
 .nav-links{
-  display:flex; gap:28px; list-style:none; margin:0; padding:0;
+  display:flex; gap:6px; list-style:none; margin:0; padding:0;
 }
-.nav-links a{
+.nav-link{
+  font-family:'Space Grotesk', sans-serif;
   text-decoration:none; font-size:.95rem; font-weight:500;
-  color:var(--chalk-white); opacity:.85;
-  padding:6px 2px; border-bottom:2px solid transparent;
-  transition:opacity .2s, border-color .2s;
+  color:var(--chalk-white); opacity:.78; background:none; border:none; cursor:pointer;
+  padding:8px 12px; border-radius:8px; border-bottom:2px solid transparent;
+  transition:opacity .2s, border-color .2s, background .2s;
 }
-.nav-links a:hover{opacity:1; border-color:var(--accent);}
+.nav-link:hover{opacity:1;}
+.nav-link.active{opacity:1; border-color:var(--accent); background:rgba(255,209,102,.08);}
 .nav-toggle{
   display:none; background:none; border:1px solid rgba(244,241,232,.3);
   border-radius:8px; width:40px; height:36px; cursor:pointer;
   color:var(--chalk-white); font-size:1.2rem;
 }
-section{scroll-margin-top:74px;}
+
+/* ---------- PAGES ---------- */
+.page{display:none;}
+.page.active{display:block; animation:pageIn .5s ease;}
+@keyframes pageIn{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+section.section{scroll-margin-top:74px;}
 
 /* ---------- BUTTONS ---------- */
 .btn{
@@ -103,10 +112,13 @@ section{scroll-margin-top:74px;}
   cursor:pointer; text-decoration:none; transition:transform .15s ease, box-shadow .2s ease;
 }
 .btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none !important; box-shadow:none !important;}
 .btn-primary{background:var(--accent); color:var(--accent-ink);}
-.btn-primary:hover{box-shadow:0 8px 22px rgba(255,209,102,.35); transform:translateY(-2px);}
+.btn-primary:hover:not(:disabled){box-shadow:0 8px 22px rgba(255,209,102,.35); transform:translateY(-2px);}
 .btn-outline{border-color:rgba(244,241,232,.4); color:var(--chalk-white); background:transparent;}
-.btn-outline:hover{border-color:var(--chalk-white); transform:translateY(-2px);}
+.btn-outline:hover:not(:disabled){border-color:var(--chalk-white); transform:translateY(-2px);}
+.btn-dark{background:var(--ink); color:var(--paper);}
+.btn-dark:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 8px 22px rgba(0,0,0,.3);}
 .btn-small{padding:9px 16px; font-size:.85rem;}
 .ripple{
   position:absolute; border-radius:50%; background:rgba(255,255,255,.5);
@@ -115,13 +127,8 @@ section{scroll-margin-top:74px;}
 @keyframes ripple{ to{ transform:scale(3); opacity:0; } }
 
 /* ---------- HERO ---------- */
-.hero{
-  padding:64px 0 60px;
-  position:relative;
-}
-.hero-grid{
-  display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center;
-}
+.hero{padding:56px 0 60px; position:relative;}
+.hero-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center;}
 .eyebrow{
   font-family:'IBM Plex Mono', monospace; text-transform:uppercase; letter-spacing:.14em;
   font-size:.75rem; color:var(--accent); margin-bottom:14px; display:block;
@@ -136,57 +143,49 @@ section{scroll-margin-top:74px;}
   padding:20px; box-shadow:var(--shadow);
 }
 .hero-visual svg{width:100%; height:auto;}
-.hero-caption{
-  text-align:center; font-family:'IBM Plex Mono', monospace; font-size:.78rem;
-  color:rgba(244,241,232,.55); margin-top:10px;
-}
-
+.hero-caption{text-align:center; font-family:'IBM Plex Mono', monospace; font-size:.78rem; color:rgba(244,241,232,.55); margin-top:10px;}
 .draw-line{ stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 1s ease forwards var(--delay, 0s); }
 @keyframes draw{ to{ stroke-dashoffset:0; } }
 .fade-in-block{ opacity:0; animation: fadeUp .6s ease forwards .1s; }
 @keyframes fadeUp{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
 
+.mini-cards{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:56px;}
+.mini-card{
+  background:var(--chalk-bg-2); border:1px solid rgba(244,241,232,.08); border-radius:14px;
+  padding:20px; cursor:pointer; transition:transform .2s ease, border-color .2s ease;
+}
+.mini-card:hover{transform:translateY(-4px); border-color:rgba(255,209,102,.4);}
+.mini-card .mc-icon{font-size:1.4rem; margin-bottom:8px;}
+.mini-card h3{font-size:1.02rem; margin-bottom:4px;}
+.mini-card p{font-size:.86rem; color:rgba(244,241,232,.65); margin:0;}
+
 /* ---------- SECTION HEAD ---------- */
-.section{padding:78px 0;}
+.section{padding:56px 0 78px;}
 .section-head{max-width:60ch; margin-bottom:40px;}
 .section-head .eyebrow{color:var(--accent);}
 .section-head h2{font-size:clamp(1.6rem,3vw,2.3rem);}
 .section-head p{color:rgba(244,241,232,.75);}
 .section-alt{background:var(--chalk-bg-2);}
+.page-teoria .section, .page-examen .section{padding-top:44px;}
 
 .reveal{opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease;}
 .reveal.in-view{opacity:1; transform:translateY(0);}
 
 /* ---------- THEORY ---------- */
-.theory-grid{
-  display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
-}
-.theory-card{
-  background:var(--paper); color:var(--ink); border-radius:16px;
-  overflow:hidden; cursor:pointer; box-shadow:0 10px 26px rgba(0,0,0,.25);
-  transition:transform .2s ease;
-}
+.theory-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+.theory-card{background:var(--paper); color:var(--ink); border-radius:16px; overflow:hidden; cursor:pointer; box-shadow:0 10px 26px rgba(0,0,0,.25); transition:transform .2s ease;}
 .theory-card:hover{transform:translateY(-4px);}
-.theory-head{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:18px 20px;
-}
+.theory-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px;}
 .theory-head h3{font-size:1.05rem; margin:0;}
 .theory-head .plus{font-family:'IBM Plex Mono',monospace; font-size:1.2rem; color:#8a7a4a; transition:transform .25s ease;}
 .theory-card.open .plus{transform:rotate(45deg);}
 .theory-body{max-height:0; overflow:hidden; transition:max-height .3s ease;}
 .theory-body-inner{padding:0 20px 20px; border-top:1px dashed rgba(30,42,34,.2);}
-.formula{
-  font-family:'IBM Plex Mono', monospace; font-size:1.15rem; font-weight:600;
-  background:var(--paper-2); display:inline-block; padding:8px 14px; border-radius:8px; margin:12px 0 8px;
-}
+.formula{font-family:'IBM Plex Mono', monospace; font-size:1.1rem; font-weight:600; background:var(--paper-2); display:inline-block; padding:8px 14px; border-radius:8px; margin:12px 0 8px;}
 .theory-body p{font-size:.92rem; color:#4a4132; margin:0;}
 
-/* ---------- SIMULATOR / EXERCISES SHARED PANEL UI ---------- */
-.panel{
-  background:var(--paper); color:var(--ink); border-radius:var(--radius);
-  box-shadow:var(--shadow); padding:22px;
-}
+/* ---------- SIM / EXAM PANELS ---------- */
+.panel{background:var(--paper); color:var(--ink); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px;}
 .sim-layout{display:grid; grid-template-columns:1.3fr 1fr; gap:22px; align-items:start;}
 canvas.dcl-canvas{
   width:100%; height:360px; display:block; border-radius:14px;
@@ -194,17 +193,10 @@ canvas.dcl-canvas{
     linear-gradient(rgba(30,42,34,.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(30,42,34,.06) 1px, transparent 1px),
     var(--paper-2);
-  background-size:24px 24px;
-  touch-action:none;
-  cursor:grab;
+  background-size:24px 24px; touch-action:none; cursor:grab;
 }
-.canvas-hint{
-  font-family:'IBM Plex Mono', monospace; font-size:.75rem; color:#6b6250;
-  margin-top:8px; text-align:center;
-}
-.force-form{
-  display:grid; grid-template-columns:1.3fr .8fr .8fr auto; gap:8px; margin-bottom:14px;
-}
+.canvas-hint{font-family:'IBM Plex Mono', monospace; font-size:.75rem; color:#6b6250; margin-top:8px; text-align:center;}
+.force-form{display:grid; grid-template-columns:1.3fr .8fr .8fr auto; gap:8px; margin-bottom:14px;}
 .force-form select, .force-form input{
   font-family:'Space Grotesk',sans-serif; font-size:.88rem;
   border:1px solid rgba(30,42,34,.25); border-radius:8px; padding:9px 10px;
@@ -212,86 +204,109 @@ canvas.dcl-canvas{
 }
 .force-form label{font-size:.68rem; font-family:'IBM Plex Mono',monospace; text-transform:uppercase; color:#6b6250; display:block; margin-bottom:4px;}
 .force-list{list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:6px; max-height:150px; overflow:auto;}
-.force-list li{
-  display:flex; align-items:center; gap:10px; background:var(--paper-2);
-  border-radius:8px; padding:7px 10px; font-size:.85rem;
-}
+.force-list li{display:flex; align-items:center; gap:10px; background:var(--paper-2); border-radius:8px; padding:7px 10px; font-size:.85rem;}
 .force-list .dot{width:10px; height:10px; border-radius:50%; flex-shrink:0;}
 .force-list .fl-text{flex:1;}
-.force-list button{
-  border:none; background:transparent; color:#a33; cursor:pointer; font-size:1rem; line-height:1;
-  padding:2px 6px; border-radius:6px;
-}
+.force-list button{border:none; background:transparent; color:#a33; cursor:pointer; font-size:1rem; line-height:1; padding:2px 6px; border-radius:6px;}
 .force-list button:hover{background:rgba(170,51,51,.12);}
 .empty-hint{font-size:.85rem; color:#8a8064; padding:8px 0;}
-.resultant{
-  font-family:'IBM Plex Mono', monospace; font-size:.9rem;
-  background:var(--ink); color:var(--paper); border-radius:10px; padding:12px 14px;
-}
+.resultant{font-family:'IBM Plex Mono', monospace; font-size:.9rem; background:var(--ink); color:var(--paper); border-radius:10px; padding:12px 14px;}
 .resultant .ok{color:#8CE99A; font-weight:600;}
 .resultant .warn{color:#FFD166; font-weight:600;}
 .resultant .muted{color:rgba(246,241,227,.55);}
 .btn-row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
 
-/* ---------- EXERCISES ---------- */
+/* ---------- EXAM ---------- */
+.exam-view{display:none;}
+.exam-view.show{display:block;}
+.exam-intro-panel{max-width:640px; margin:0 auto; text-align:center;}
+.exam-rules{text-align:left; background:var(--paper-2); border-radius:12px; padding:16px 18px; margin:18px 0; font-size:.88rem;}
+.exam-rules li{margin-bottom:6px;}
 .ex-topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
-.score-chip{
-  font-family:'IBM Plex Mono', monospace; font-size:.82rem;
-  background:var(--chalk-bg-2); border:1px solid rgba(244,241,232,.15);
-  padding:8px 14px; border-radius:999px;
+.score-chip{font-family:'IBM Plex Mono', monospace; font-size:.82rem; background:var(--chalk-bg-2); border:1px solid rgba(244,241,232,.15); padding:8px 14px; border-radius:999px;}
+.ex-header{display:flex; justify-content:flex-start; align-items:flex-start; gap:14px; margin-bottom:6px;}
+.ex-icon-badge{
+  font-size:1.8rem; background:var(--paper-2); border-radius:14px; width:56px; height:56px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  animation:iconBounce .5s ease;
 }
-.ex-card{}
-.ex-header{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:6px;}
+@keyframes iconBounce{ 0%{transform:scale(.4) rotate(-8deg); opacity:0;} 60%{transform:scale(1.12) rotate(4deg);} 100%{transform:scale(1) rotate(0); opacity:1;} }
+.tip-box{
+  background:linear-gradient(135deg, rgba(255,209,102,.25), rgba(255,209,102,.08));
+  border:1px dashed #c9a227; border-radius:12px; padding:12px 14px; margin-bottom:18px;
+  font-size:.88rem; color:#5a4712; animation:fadeUp .5s ease .1s both;
+}
+.progress-bar-track{
+  height:6px; background:rgba(244,241,232,.12); border-radius:999px; overflow:hidden; margin-bottom:22px;
+}
+.progress-bar-fill{
+  height:100%; width:0%; background:var(--accent); border-radius:999px;
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
 .ex-counter{font-family:'IBM Plex Mono',monospace; font-size:.75rem; color:#8a8064; text-transform:uppercase; letter-spacing:.08em;}
-.ex-nav{display:flex; gap:8px;}
-.icon-btn{
-  border:1px solid rgba(30,42,34,.2); background:#fff; color:var(--ink);
-  width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:1rem;
-  display:flex; align-items:center; justify-content:center;
-}
-.icon-btn:disabled{opacity:.35; cursor:not-allowed;}
 .ex-statement{font-size:1.02rem; margin-bottom:14px;}
 .given-table{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:18px;}
 .given-row{background:var(--paper-2); border-radius:8px; padding:8px 12px; font-size:.85rem; display:flex; justify-content:space-between; gap:8px;}
 .given-row strong{font-family:'IBM Plex Mono',monospace;}
-.feedback{margin-top:14px; border-radius:10px; padding:0; font-size:.88rem; transition:padding .2s ease;}
-.feedback.show{padding:14px 16px;}
-.feedback.good{background:rgba(140,233,154,.18); border:1px solid rgba(140,233,154,.5);}
-.feedback.bad{background:rgba(255,107,107,.14); border:1px solid rgba(255,107,107,.4); animation:shake .4s ease;}
-.feedback ul{margin:6px 0 0; padding-left:18px;}
-.feedback .fb-status{font-weight:700;}
-@keyframes shake{ 10%,90%{transform:translateX(-2px);} 20%,80%{transform:translateX(3px);} 30%,50%,70%{transform:translateX(-5px);} 40%,60%{transform:translateX(5px);} }
-.ex-dots{display:flex; gap:6px; justify-content:center; margin-top:16px;}
-.ex-dots span{width:7px; height:7px; border-radius:50%; background:rgba(30,42,34,.2);}
-.ex-dots span.active{background:var(--accent-ink); background:var(--ink);}
+.ex-dots{display:flex; gap:6px; justify-content:center; margin-top:18px;}
+.ex-dots span{width:9px; height:9px; border-radius:50%; background:rgba(30,42,34,.18); display:inline-block;}
+.ex-dots span.answered{background:#8a8064;}
+.ex-dots span.current{background:var(--ink); transform:scale(1.2);}
+
+/* ---------- RESULTS / CARTILLA ---------- */
+.results-head{display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-bottom:26px;}
+.score-badge{
+  width:110px; height:110px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  font-family:'IBM Plex Mono',monospace; border:4px solid var(--ink);
+}
+.score-badge .num{font-size:1.7rem; font-weight:700; line-height:1;}
+.score-badge .pct{font-size:.7rem;}
+.score-badge.good{border-color:var(--good); color:var(--good);}
+.score-badge.bad{border-color:var(--bad); color:#c0392b;}
+.results-verdict h3{margin-bottom:4px;}
+.q-result{background:var(--paper-2); border-radius:12px; padding:16px 18px; margin-bottom:12px;}
+.q-result-head{display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; font-weight:600;}
+.q-result ul{margin:0; padding-left:18px; font-size:.85rem;}
+.q-result .fb-status{font-weight:700;}
+.status-ok{color:#2f9e58;}
+.status-warn{color:#a6790f;}
+.status-missing{color:#b23b3b;}
+.status-extra{color:#7a5a17;}
+.locked-note{
+  font-size:.85rem; background:rgba(255,107,107,.12); border:1px solid rgba(255,107,107,.35);
+  padding:10px 14px; border-radius:10px; margin-bottom:20px;
+}
 
 /* ---------- FOOTER ---------- */
 footer{padding:40px 0 60px; text-align:center; color:rgba(244,241,232,.5); font-size:.85rem;}
-footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
+footer .brand{justify-content:center; margin-bottom:10px; opacity:.9; cursor:default;}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:860px){
   .hero-grid{grid-template-columns:1fr;}
   .theory-grid{grid-template-columns:1fr 1fr;}
   .sim-layout{grid-template-columns:1fr;}
+  .mini-cards{grid-template-columns:1fr;}
 }
 @media (max-width:640px){
   .nav-links{
     position:absolute; top:100%; left:0; right:0; background:var(--chalk-bg);
     flex-direction:column; gap:0; border-bottom:1px solid rgba(244,241,232,.1);
-    max-height:0; overflow:hidden; transition:max-height .3s ease;
+    max-height:0; overflow:hidden; transition:max-height .3s ease; padding:0 24px;
   }
-  .nav-links.open{max-height:300px;}
-  .nav-links a{display:block; padding:14px 24px; border-bottom:1px solid rgba(244,241,232,.06);}
+  .nav-links.open{max-height:320px; padding:6px 24px 14px;}
+  .nav-link{display:block; width:100%; text-align:left; border-radius:8px;}
   .nav-toggle{display:block;}
   .theory-grid{grid-template-columns:1fr;}
   .force-form{grid-template-columns:1fr 1fr;}
   .force-form button{grid-column:span 2;}
-  .section{padding:56px 0;}
+  .section{padding:40px 0 56px;}
   canvas.dcl-canvas{height:300px;}
+  .results-head{flex-direction:column; text-align:center;}
 }
 @media (prefers-reduced-motion: reduce){
-  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
 }
 </style>
 </head>
@@ -299,151 +314,228 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
 
 <nav class="navbar">
   <div class="nav-inner">
-    <a href="#home" class="brand"><span class="dot">◆</span>DCL<span class="dot">·</span>Lab</a>
+    <button class="brand" data-page="inicio"><span class="dot">◆</span>DCL<span class="dot">·</span>Lab</button>
     <ul class="nav-links" id="navLinks">
-      <li><a href="#teoria">Teoría</a></li>
-      <li><a href="#simulador">Simulador</a></li>
-      <li><a href="#ejercicios">Ejercicios</a></li>
+      <li><button class="nav-link" data-page="inicio">Inicio</button></li>
+      <li><button class="nav-link" data-page="teoria">Teoría</button></li>
+      <li><button class="nav-link" data-page="simulador">Simulador</button></li>
+      <li><button class="nav-link" data-page="examen">Examen</button></li>
     </ul>
     <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">☰</button>
   </div>
 </nav>
 
-<header class="hero chalk-texture" id="home">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow">Física · Mecánica newtoniana</span>
-      <h1>Aprende a <em>leer</em> las fuerzas de cualquier cuerpo.</h1>
-      <p class="lead">Un espacio para entender, construir y practicar Diagramas de Cuerpo Libre: la teoría justa, un simulador para experimentar y ejercicios que se generan al instante.</p>
-      <div class="hero-ctas">
-        <a href="#simulador" class="btn btn-primary">Ir al simulador</a>
-        <a href="#teoria" class="btn btn-outline">Ver la teoría</a>
+<main>
+
+<!-- ===================== PÁGINA: INICIO ===================== -->
+<section class="page active" id="page-inicio">
+  <header class="hero chalk-texture">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Física · Mecánica newtoniana</span>
+        <h1>Aprende a <em>leer</em> las fuerzas de cualquier cuerpo.</h1>
+        <p class="lead">Un espacio para entender, construir y practicar Diagramas de Cuerpo Libre: la teoría justa, un simulador para experimentar y un examen de un solo intento con cartilla de resultados descargable.</p>
+        <div class="hero-ctas">
+          <button class="btn btn-primary" data-page="simulador">Ir al simulador</button>
+          <button class="btn btn-outline" data-page="teoria">Ver la teoría</button>
+        </div>
+      </div>
+      <div class="hero-visual fade-in-block">
+        <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="mk-peso" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#FF6B6B"/></marker>
+            <marker id="mk-normal" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#4ECDC4"/></marker>
+            <marker id="mk-aplicada" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#FFD166"/></marker>
+          </defs>
+          <g opacity="0.35">
+            <line x1="0" y1="60" x2="300" y2="60" stroke="#F4F1E8" stroke-width="1"/>
+            <line x1="0" y1="120" x2="300" y2="120" stroke="#F4F1E8" stroke-width="1"/>
+            <line x1="0" y1="180" x2="300" y2="180" stroke="#F4F1E8" stroke-width="1"/>
+          </g>
+          <rect x="130" y="120" width="40" height="40" rx="4" fill="#F4F1E8" opacity="0.9"/>
+          <text x="150" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#16241C">m</text>
+          <line x1="150" y1="160" x2="150" y2="220" stroke="#FF6B6B" stroke-width="3" marker-end="url(#mk-peso)" class="draw-line" style="--len:60; --delay:.2s"/>
+          <text x="158" y="215" font-family="IBM Plex Mono" font-size="12" fill="#FF6B6B">W</text>
+          <line x1="150" y1="120" x2="150" y2="75" stroke="#4ECDC4" stroke-width="3" marker-end="url(#mk-normal)" class="draw-line" style="--len:45; --delay:.5s"/>
+          <text x="158" y="80" font-family="IBM Plex Mono" font-size="12" fill="#4ECDC4">N</text>
+          <line x1="170" y1="140" x2="230" y2="140" stroke="#FFD166" stroke-width="3" marker-end="url(#mk-aplicada)" class="draw-line" style="--len:60; --delay:.8s"/>
+          <text x="195" y="132" font-family="IBM Plex Mono" font-size="12" fill="#FFD166">F</text>
+        </svg>
+        <p class="hero-caption">un cuerpo, tres fuerzas — así empieza todo DCL</p>
       </div>
     </div>
-    <div class="hero-visual fade-in-block">
-      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <marker id="mk-peso" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#FF6B6B"/></marker>
-          <marker id="mk-normal" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#4ECDC4"/></marker>
-          <marker id="mk-aplicada" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#FFD166"/></marker>
-        </defs>
-        <g opacity="0.35">
-          <line x1="0" y1="60" x2="300" y2="60" stroke="#F4F1E8" stroke-width="1"/>
-          <line x1="0" y1="120" x2="300" y2="120" stroke="#F4F1E8" stroke-width="1"/>
-          <line x1="0" y1="180" x2="300" y2="180" stroke="#F4F1E8" stroke-width="1"/>
-        </g>
-        <rect x="130" y="120" width="40" height="40" rx="4" fill="#F4F1E8" opacity="0.9"/>
-        <text x="150" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#16241C">m</text>
-
-        <line x1="150" y1="160" x2="150" y2="220" stroke="#FF6B6B" stroke-width="3" marker-end="url(#mk-peso)" class="draw-line" style="--len:60; --delay:.2s"/>
-        <text x="158" y="215" font-family="IBM Plex Mono" font-size="12" fill="#FF6B6B">W</text>
-
-        <line x1="150" y1="120" x2="150" y2="75" stroke="#4ECDC4" stroke-width="3" marker-end="url(#mk-normal)" class="draw-line" style="--len:45; --delay:.5s"/>
-        <text x="158" y="80" font-family="IBM Plex Mono" font-size="12" fill="#4ECDC4">N</text>
-
-        <line x1="170" y1="140" x2="230" y2="140" stroke="#FFD166" stroke-width="3" marker-end="url(#mk-aplicada)" class="draw-line" style="--len:60; --delay:.8s"/>
-        <text x="195" y="132" font-family="IBM Plex Mono" font-size="12" fill="#FFD166">F</text>
-      </svg>
-      <p class="hero-caption">un cuerpo, tres fuerzas — así empieza todo DCL</p>
+    <div class="wrap">
+      <div class="mini-cards">
+        <div class="mini-card" data-page="teoria">
+          <div class="mc-icon">📖</div>
+          <h3>Teoría</h3>
+          <p>Las fórmulas esenciales de equilibrio y fuerzas, en tarjetas cortas.</p>
+        </div>
+        <div class="mini-card" data-page="simulador">
+          <div class="mc-icon">🧲</div>
+          <h3>Simulador</h3>
+          <p>Practica sin límites: agrega y arrastra fuerzas, mira la resultante en vivo.</p>
+        </div>
+        <div class="mini-card" data-page="examen">
+          <div class="mc-icon">📝</div>
+          <h3>Examen</h3>
+          <p>8 problemas, un solo intento. Al final obtienes tu cartilla de resultados.</p>
+        </div>
+      </div>
     </div>
-  </div>
-</header>
-
-<!-- ===================== TEORÍA ===================== -->
-<section id="teoria" class="section">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Fundamentos</span>
-      <h2>La teoría, en fórmulas</h2>
-      <p>Seis ideas cubren la mayoría de los problemas de equilibrio y dinámica de un solo cuerpo. Toca cada tarjeta para expandirla.</p>
-    </div>
-    <div class="theory-grid" id="theoryGrid"></div>
-  </div>
+  </header>
 </section>
 
-<!-- ===================== SIMULADOR ===================== -->
-<section id="simulador" class="section section-alt chalk-texture">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">Práctica libre</span>
-      <h2>Simulador de fuerzas</h2>
-      <p>Agrega fuerzas sobre el bloque y arrastra la punta de cada flecha para cambiar su magnitud y dirección. La resultante se calcula en vivo.</p>
-    </div>
-    <div class="panel sim-layout reveal">
-      <div>
-        <canvas class="dcl-canvas" id="simCanvas"></canvas>
-        <p class="canvas-hint">Arrastra la punta de una flecha para ajustarla · toca para seleccionar</p>
+<!-- ===================== PÁGINA: TEORÍA ===================== -->
+<section class="page" id="page-teoria">
+  <div class="section page-teoria">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Fundamentos</span>
+        <h2>La teoría, en fórmulas</h2>
+        <p>Seis ideas cubren la mayoría de los problemas de equilibrio y dinámica de un solo cuerpo. Toca cada tarjeta para expandirla.</p>
       </div>
-      <div>
-        <div class="force-form" id="simForm">
-          <div><label>Fuerza</label><select id="simType"></select></div>
-          <div><label>N</label><input type="number" id="simMag" value="10" min="0.5" step="0.5"></div>
-          <div><label>Grados</label><input type="number" id="simAngle" value="90" min="0" max="360" step="1"></div>
-          <div style="display:flex; align-items:end;"><button class="btn btn-primary btn-small" id="simAdd" style="width:100%; justify-content:center;">Agregar</button></div>
-        </div>
-        <ul class="force-list" id="simList"></ul>
-        <div class="resultant" id="simResultant"></div>
-        <div class="btn-row">
-          <button class="btn btn-outline btn-small" id="simClear">Limpiar diagrama</button>
-        </div>
-      </div>
+      <div class="theory-grid" id="theoryGrid"></div>
     </div>
   </div>
 </section>
 
-<!-- ===================== EJERCICIOS ===================== -->
-<section id="ejercicios" class="section chalk-texture">
-  <div class="wrap">
-    <div class="ex-topbar reveal">
-      <div class="section-head" style="margin-bottom:0;">
-        <span class="eyebrow">Ponte a prueba</span>
-        <h2 style="margin-bottom:0;">Ejercicios generados</h2>
+<!-- ===================== PÁGINA: SIMULADOR ===================== -->
+<section class="page" id="page-simulador">
+  <div class="section section-alt chalk-texture">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Práctica libre</span>
+        <h2>Simulador de fuerzas</h2>
+        <p>Agrega fuerzas sobre el bloque y arrastra la punta de cada flecha para cambiar su magnitud y dirección. La resultante se calcula en vivo. Aquí puedes practicar todas las veces que quieras.</p>
       </div>
-      <span class="score-chip" id="scoreDisplay">Sin intentos todavía</span>
-    </div>
-
-    <div class="panel ex-card reveal" id="exCard">
-      <div class="ex-header">
+      <div class="panel sim-layout reveal">
         <div>
-          <span class="ex-counter" id="exCounter">Ejercicio 1</span>
-          <h3 id="exTitle" style="margin:2px 0 0;"></h3>
-        </div>
-        <div class="ex-nav">
-          <button class="icon-btn" id="prevExBtn" aria-label="Ejercicio anterior">←</button>
-          <button class="icon-btn" id="nextExBtn" aria-label="Siguiente ejercicio">→</button>
-        </div>
-      </div>
-      <p class="ex-statement" id="exStatement"></p>
-      <div class="given-table" id="exGiven"></div>
-
-      <div class="sim-layout">
-        <div>
-          <canvas class="dcl-canvas" id="exCanvas"></canvas>
-          <p class="canvas-hint">Construye el DCL con las fuerzas que correspondan</p>
+          <canvas class="dcl-canvas" id="simCanvas"></canvas>
+          <p class="canvas-hint">Arrastra la punta de una flecha para ajustarla · toca para seleccionar</p>
         </div>
         <div>
-          <div class="force-form" id="exForm">
-            <div><label>Fuerza</label><select id="exType"></select></div>
-            <div><label>N</label><input type="number" id="exMag" value="10" min="0.5" step="0.5"></div>
-            <div><label>Grados</label><input type="number" id="exAngle" value="90" min="0" max="360" step="1"></div>
-            <div style="display:flex; align-items:end;"><button class="btn btn-primary btn-small" id="exAdd" style="width:100%; justify-content:center;">Agregar</button></div>
+          <div class="force-form" id="simForm">
+            <div><label>Fuerza</label><select id="simType"></select></div>
+            <div><label>N</label><input type="number" id="simMag" value="10" min="0.5" step="0.5"></div>
+            <div><label>Grados</label><input type="number" id="simAngle" value="90" min="0" max="360" step="1"></div>
+            <div style="display:flex; align-items:end;"><button class="btn btn-primary btn-small" id="simAdd" style="width:100%; justify-content:center;">Agregar</button></div>
           </div>
-          <ul class="force-list" id="exList"></ul>
-          <div class="resultant" id="exResultant"></div>
+          <ul class="force-list" id="simList"></ul>
+          <div class="resultant" id="simResultant"></div>
           <div class="btn-row">
-            <button class="btn btn-outline btn-small" id="exClear">Limpiar</button>
-            <button class="btn btn-primary btn-small" id="exVerify">Verificar</button>
+            <button class="btn btn-outline btn-small" id="simClear">Limpiar diagrama</button>
           </div>
         </div>
       </div>
-      <div class="feedback" id="exFeedback"></div>
     </div>
-    <div class="ex-dots" id="exDots"></div>
   </div>
 </section>
+
+<!-- ===================== PÁGINA: EXAMEN ===================== -->
+<section class="page" id="page-examen">
+  <div class="section page-examen chalk-texture">
+    <div class="wrap">
+
+      <!-- Vista 1: pantalla de inicio del examen -->
+      <div class="exam-view" id="examStartView">
+        <div class="panel exam-intro-panel reveal">
+          <span class="eyebrow">Evaluación</span>
+          <h2>Examen de Diagramas de Cuerpo Libre</h2>
+          <p>Vas a resolver <strong>8 problemas</strong> construyendo el DCL de cada uno con el mismo simulador que ya conoces.</p>
+          <ul class="exam-rules mono">
+            <li>⚠️ Tienes <strong>un solo intento</strong>. Al finalizar, no se puede repetir el examen.</li>
+            <li>Puedes moverte entre preguntas y corregir tus respuestas antes de finalizar.</li>
+            <li>No verás si acertaste hasta el final: ahí recibirás tu cartilla de resultados.</li>
+            <li>Al terminar podrás descargar la cartilla como imagen para enviarla.</li>
+          </ul>
+          <button class="btn btn-primary" id="startExamBtn">Comenzar examen</button>
+        </div>
+      </div>
+
+      <!-- Vista 2: examen en progreso -->
+      <div class="exam-view" id="examProgressView">
+        <div class="ex-topbar reveal">
+          <div class="section-head" style="margin-bottom:0;">
+            <span class="eyebrow">Examen en curso</span>
+            <h2 style="margin-bottom:0;">Construye el DCL</h2>
+          </div>
+          <span class="score-chip mono" id="examLockNote">Un solo intento — sin marcha atrás al finalizar</span>
+        </div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" id="examProgressFill"></div></div>
+        <div class="panel reveal">
+          <div class="ex-header">
+            <div class="ex-icon-badge" id="examQIcon">🧲</div>
+            <div>
+              <span class="ex-counter" id="examQCounter">Pregunta 1 de 8</span>
+              <h3 id="examQTitle" style="margin:2px 0 0;"></h3>
+            </div>
+          </div>
+          <p class="ex-statement" id="examStatement"></p>
+          <div class="tip-box" id="examTip"></div>
+          <div class="given-table" id="examGiven"></div>
+
+          <div class="sim-layout">
+            <div>
+              <canvas class="dcl-canvas" id="examCanvas"></canvas>
+              <p class="canvas-hint">Construye el DCL con las fuerzas que correspondan</p>
+            </div>
+            <div>
+              <div class="force-form" id="examForm">
+                <div><label>Fuerza</label><select id="examType"></select></div>
+                <div><label>N</label><input type="number" id="examMag" value="10" min="0.5" step="0.5"></div>
+                <div><label>Grados</label><input type="number" id="examAngle" value="90" min="0" max="360" step="1"></div>
+                <div style="display:flex; align-items:end;"><button class="btn btn-primary btn-small" id="examAdd" style="width:100%; justify-content:center;">Agregar</button></div>
+              </div>
+              <ul class="force-list" id="examList"></ul>
+              <div class="resultant" id="examResultant"></div>
+              <div class="btn-row">
+                <button class="btn btn-outline btn-small" id="examClearBtn">Limpiar</button>
+                <button class="btn btn-outline btn-small" id="examPrevBtn">← Anterior</button>
+                <button class="btn btn-primary btn-small" id="examNextBtn">Siguiente →</button>
+              </div>
+            </div>
+          </div>
+          <div class="ex-dots" id="examDots"></div>
+        </div>
+      </div>
+
+      <!-- Vista 3: resultados / cartilla -->
+      <div class="exam-view" id="examResultsView">
+        <canvas id="confettiCanvas" style="position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:200;"></canvas>
+        <div class="section-head reveal">
+          <span class="eyebrow">Resultado final</span>
+          <h2>Tu cartilla de resultados</h2>
+        </div>
+        <div class="panel reveal">
+          <div class="locked-note">🔒 Ya presentaste este examen — se guardó un solo intento en este dispositivo. No es posible repetirlo.</div>
+          <div class="results-head">
+            <div class="score-badge" id="examScoreBadge">
+              <span class="num mono" id="examScoreNum">0%</span>
+              <span class="pct mono">PUNTAJE</span>
+            </div>
+            <div class="results-verdict">
+              <h3 id="examVerdictTitle">—</h3>
+              <p id="examVerdictText" style="margin:0; color:#4a4132;"></p>
+            </div>
+          </div>
+          <div id="examResultsList"></div>
+          <div class="btn-row">
+            <button class="btn btn-dark btn-small" id="downloadCartillaBtn">⬇ Descargar cartilla (imagen)</button>
+            <button class="btn btn-outline btn-small" id="shareCartillaBtn" style="display:none;">Compartir</button>
+            <button class="btn btn-outline btn-small" data-page="simulador">Seguir practicando</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
 
 <footer>
-  <div class="brand"><span class="dot">◆</span>DCL<span class="dot">·</span>Lab</div>
+  <div class="brand" data-page="inicio"><span class="dot">◆</span>DCL<span class="dot">·</span>Lab</div>
   <p>Hecho para practicar equilibrio y fuerzas — toca, arrastra y resuelve.</p>
 </footer>
 
@@ -451,29 +543,39 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
 (function(){
   "use strict";
 
-  /* ============ NAV ============ */
-  var navToggle = document.getElementById('navToggle');
-  var navLinks = document.getElementById('navLinks');
-  navToggle.addEventListener('click', function(){
-    navLinks.classList.toggle('open');
-  });
-  navLinks.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click', function(){ navLinks.classList.remove('open'); });
+  /* ============ PAGE ROUTER ============ */
+  var pages = document.querySelectorAll('.page');
+  var navLinkEls = document.querySelectorAll('.nav-link');
+  function showPage(id){
+    pages.forEach(function(p){ p.classList.toggle('active', p.id === 'page-' + id); });
+    navLinkEls.forEach(function(a){ a.classList.toggle('active', a.dataset.page === id); });
+    window.scrollTo({top:0, behavior:'smooth'});
+    document.getElementById('navLinks').classList.remove('open');
+    if(id === 'examen'){ renderExamPage(); }
+  }
+  document.body.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-page]');
+    if(btn){ showPage(btn.getAttribute('data-page')); }
   });
 
+  /* ============ NAV TOGGLE (mobile) ============ */
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', function(){ navLinks.classList.toggle('open'); });
+
   /* ============ RIPPLE ============ */
-  document.querySelectorAll('.btn').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      var rect = btn.getBoundingClientRect();
-      var span = document.createElement('span');
-      var size = Math.max(rect.width, rect.height);
-      span.className = 'ripple';
-      span.style.width = span.style.height = size + 'px';
-      span.style.left = ((e.clientX || rect.left + rect.width/2) - rect.left - size/2) + 'px';
-      span.style.top = ((e.clientY || rect.top + rect.height/2) - rect.top - size/2) + 'px';
-      btn.appendChild(span);
-      setTimeout(function(){ span.remove(); }, 600);
-    });
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('.btn');
+    if(!btn) return;
+    var rect = btn.getBoundingClientRect();
+    var span = document.createElement('span');
+    var size = Math.max(rect.width, rect.height);
+    span.className = 'ripple';
+    span.style.width = span.style.height = size + 'px';
+    span.style.left = ((e.clientX || rect.left + rect.width/2) - rect.left - size/2) + 'px';
+    span.style.top = ((e.clientY || rect.top + rect.height/2) - rect.top - size/2) + 'px';
+    btn.appendChild(span);
+    setTimeout(function(){ span.remove(); }, 600);
   });
 
   /* ============ SCROLL REVEAL ============ */
@@ -483,7 +585,7 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
       entries.forEach(function(en){
         if(en.isIntersecting){ en.target.classList.add('in-view'); io.unobserve(en.target); }
       });
-    }, {threshold:.12});
+    }, {threshold:.1});
     revealEls.forEach(function(el){ io.observe(el); });
   } else {
     revealEls.forEach(function(el){ el.classList.add('in-view'); });
@@ -498,7 +600,6 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
     friccion: {label:'Fricción',  symbol:'f',  color:'#C084FC', defAngle:180},
     elastica: {label:'Elástica',  symbol:'Fe', color:'#60A5FA', defAngle:90}
   };
-
   function populateTypeSelect(sel){
     sel.innerHTML = '';
     Object.keys(FORCE_TYPES).forEach(function(key){
@@ -518,7 +619,6 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
     {title:'Fricción (f)', formula:'f = μ · N', text:'Se opone al movimiento o intento de movimiento relativo entre superficies. μ es el coeficiente de fricción entre ambas.'},
     {title:'Plano inclinado', formula:'N = m·g·cosθ · | · Pₓ = m·g·senθ', text:'El peso se descompone en un eje paralelo y otro perpendicular al plano para simplificar el análisis del equilibrio.'}
   ];
-
   var theoryGrid = document.getElementById('theoryGrid');
   THEORY.forEach(function(item){
     var card = document.createElement('div');
@@ -532,17 +632,11 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
     var body = card.querySelector('.theory-body');
     card.querySelector('.theory-head').addEventListener('click', function(){
       var isOpen = card.classList.contains('open');
-      // close others for a cleaner accordion feel
       theoryGrid.querySelectorAll('.theory-card.open').forEach(function(c){
         if(c !== card){ c.classList.remove('open'); c.querySelector('.theory-body').style.maxHeight = 0; }
       });
-      if(isOpen){
-        card.classList.remove('open');
-        body.style.maxHeight = 0;
-      } else {
-        card.classList.add('open');
-        body.style.maxHeight = body.scrollHeight + 'px';
-      }
+      if(isOpen){ card.classList.remove('open'); body.style.maxHeight = 0; }
+      else { card.classList.add('open'); body.style.maxHeight = body.scrollHeight + 'px'; }
     });
     theoryGrid.appendChild(card);
   });
@@ -556,8 +650,7 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
     this.dragId = null;
     this.onChange = onChange || function(){};
     var self = this;
-    this._resize = function(){ self.setupSize(); };
-    window.addEventListener('resize', this._resize);
+    window.addEventListener('resize', function(){ self.setupSize(); });
     this.setupSize();
     this.bindEvents();
   }
@@ -572,23 +665,24 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
   ForceCanvas.prototype.addForce = function(f){
     f.id = 'f' + Math.random().toString(36).slice(2, 9);
     this.forces.push(f);
-    this.draw();
-    this.onChange();
+    this.draw(); this.onChange();
     return f.id;
   };
   ForceCanvas.prototype.removeForce = function(id){
     this.forces = this.forces.filter(function(f){ return f.id !== id; });
-    this.draw();
-    this.onChange();
+    this.draw(); this.onChange();
   };
-  ForceCanvas.prototype.clear = function(){
-    this.forces = [];
-    this.draw();
-    this.onChange();
+  ForceCanvas.prototype.clear = function(){ this.forces = []; this.draw(); this.onChange(); };
+  ForceCanvas.prototype.setForces = function(arr){
+    this.forces = (arr || []).map(function(f){
+      return {
+        id:'f' + Math.random().toString(36).slice(2, 9),
+        typeKey:f.typeKey, label:f.label, magnitude:f.magnitude, angleDeg:f.angleDeg, color:f.color
+      };
+    });
+    this.draw(); this.onChange();
   };
-  ForceCanvas.prototype.maxLen = function(){
-    return Math.min(this.canvas.width, this.canvas.height) * 0.42;
-  };
+  ForceCanvas.prototype.maxLen = function(){ return Math.min(this.canvas.width, this.canvas.height) * 0.42; };
   ForceCanvas.prototype.getTip = function(f){
     var rad = f.angleDeg * Math.PI / 180;
     var len = Math.min(f.magnitude * this.scale, this.maxLen());
@@ -669,8 +763,7 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
       f.angleDeg = Math.round(ang);
       var mag = Math.hypot(dx, dy) / self.scale;
       f.magnitude = Math.max(0.5, Math.min(mag, self.maxLen() / self.scale));
-      self.draw();
-      self.onChange();
+      self.draw(); self.onChange();
     }
     function end(){ self.dragId = null; self.canvas.style.cursor = 'grab'; }
     this.canvas.addEventListener('mousedown', start);
@@ -686,8 +779,7 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
     listEl.innerHTML = '';
     if(inst.forces.length === 0){
       var li = document.createElement('li');
-      li.className = 'empty-hint';
-      li.style.background = 'transparent';
+      li.className = 'empty-hint'; li.style.background = 'transparent';
       li.textContent = 'Todavía no agregaste fuerzas.';
       listEl.appendChild(li);
       return;
@@ -716,21 +808,16 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
     });
     var mag = Math.hypot(fx, fy);
     var ang = Math.atan2(fy, fx) * 180 / Math.PI; if(ang < 0) ang += 360;
-    if(mag < 0.3){
-      el.innerHTML = '<span class="ok">✓ En equilibrio</span> — ΣF ≈ 0 N';
-    } else {
-      el.innerHTML = '<span class="warn">⚠ No está en equilibrio</span> — ΣF = ' + mag.toFixed(1) + ' N a ' + ang.toFixed(0) + '°';
-    }
+    if(mag < 0.3){ el.innerHTML = '<span class="ok">✓ En equilibrio</span> — ΣF ≈ 0 N'; }
+    else { el.innerHTML = '<span class="warn">⚠ No está en equilibrio</span> — ΣF = ' + mag.toFixed(1) + ' N a ' + ang.toFixed(0) + '°'; }
   }
-  function wireForceForm(prefix, inst, listEl, resultantEl){
+  function wireForceForm(prefix, inst){
     var sel = document.getElementById(prefix + 'Type');
     var mag = document.getElementById(prefix + 'Mag');
     var ang = document.getElementById(prefix + 'Angle');
     var addBtn = document.getElementById(prefix + 'Add');
     populateTypeSelect(sel);
-    sel.addEventListener('change', function(){
-      ang.value = FORCE_TYPES[sel.value].defAngle;
-    });
+    sel.addEventListener('change', function(){ ang.value = FORCE_TYPES[sel.value].defAngle; });
     ang.value = FORCE_TYPES[sel.value].defAngle;
     addBtn.addEventListener('click', function(){
       var typeKey = sel.value;
@@ -739,17 +826,11 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
       if(isNaN(m) || m <= 0){ mag.focus(); return; }
       if(isNaN(a)){ a = FORCE_TYPES[typeKey].defAngle; }
       a = ((a % 360) + 360) % 360;
-      inst.addForce({
-        typeKey: typeKey,
-        label: FORCE_TYPES[typeKey].label,
-        magnitude: m,
-        angleDeg: a,
-        color: FORCE_TYPES[typeKey].color
-      });
+      inst.addForce({ typeKey:typeKey, label:FORCE_TYPES[typeKey].label, magnitude:m, angleDeg:a, color:FORCE_TYPES[typeKey].color });
     });
   }
 
-  /* ============ SIMULATOR ============ */
+  /* ============ SIMULATOR (free practice) ============ */
   var simList = document.getElementById('simList');
   var simResultant = document.getElementById('simResultant');
   var simInst = new ForceCanvas(document.getElementById('simCanvas'), function(){
@@ -758,72 +839,66 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
   });
   renderList(simList, simInst);
   updateResultant(simResultant, simInst);
-  wireForceForm('sim', simInst, simList, simResultant);
+  wireForceForm('sim', simInst);
   document.getElementById('simClear').addEventListener('click', function(){ simInst.clear(); });
 
-  /* ============ EXERCISES ============ */
+  /* ============ EXERCISE GENERATORS ============ */
   var G = 9.8;
-  function rnd(min, max, dec){
-    dec = dec || 0;
-    var v = Math.random() * (max - min) + min;
-    return +v.toFixed(dec);
-  }
+  function rnd(min, max, dec){ dec = dec || 0; var v = Math.random() * (max - min) + min; return +v.toFixed(dec); }
 
-  function genHanging(){
-    var m = rnd(2, 10, 1), w = +(m * G).toFixed(1);
+  function genHangingPot(){
+    var m = rnd(1, 6, 1), w = +(m * G).toFixed(1);
     return {
-      title: 'Masa colgante en equilibrio',
-      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> cuelga en reposo de una cuerda vertical sujeta al techo. Construye su diagrama de cuerpo libre.',
+      icon: '🪴',
+      title: 'La maceta colgante',
+      statement: 'Imagina que cuelgas una maceta de <strong>' + m + ' kg</strong> del techo con un solo hilo bien resistente. Se queda totalmente quieta, sin balancearse.',
+      tip: '💡 Como no se mueve, está en equilibrio: la cuerda debe "jalar" hacia arriba exactamente con la misma fuerza con la que el peso jala hacia abajo.',
       given: [['Masa (m)', m + ' kg'], ['Gravedad (g)', '9.8 m/s²']],
-      correctForces: [
-        {type:'peso', magnitude:w, angleDeg:270},
-        {type:'tension', magnitude:w, angleDeg:90}
-      ]
+      correctForces: [ {type:'peso', magnitude:w, angleDeg:270}, {type:'tension', magnitude:w, angleDeg:90} ]
     };
   }
-  function genAtRest(){
-    var m = rnd(1, 8, 1), w = +(m * G).toFixed(1);
+  function genBookOnTable(){
+    var m = rnd(0.5, 5, 1), w = +(m * G).toFixed(1);
     return {
-      title: 'Bloque en reposo',
-      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> descansa inmóvil sobre una mesa horizontal. No hay ninguna otra fuerza aplicada. Representa su DCL.',
+      icon: '📚',
+      title: 'El libro sobre la mesa',
+      statement: 'Un libro de <strong>' + m + ' kg</strong> está quietecito sobre tu mesa de estudio. Nadie lo está tocando ni empujando.',
+      tip: '💡 La mesa "siente" el peso del libro y responde empujando hacia arriba con la misma fuerza: esa es la fuerza Normal.',
       given: [['Masa (m)', m + ' kg'], ['Gravedad (g)', '9.8 m/s²']],
-      correctForces: [
-        {type:'peso', magnitude:w, angleDeg:270},
-        {type:'normal', magnitude:w, angleDeg:90}
-      ]
+      correctForces: [ {type:'peso', magnitude:w, angleDeg:270}, {type:'normal', magnitude:w, angleDeg:90} ]
     };
   }
-  function genConstVel(){
-    var m = rnd(2, 9, 1), F = rnd(5, 25, 1), w = +(m * G).toFixed(1);
+  function genPushingBox(){
+    var m = rnd(3, 12, 1), F = rnd(8, 30, 1), w = +(m * G).toFixed(1);
     return {
-      title: 'Movimiento a velocidad constante',
-      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> se desliza a velocidad constante sobre una superficie horizontal, empujado por una fuerza horizontal de <strong>' + F + ' N</strong>. Como la velocidad es constante, el bloque está en equilibrio. Dibuja el DCL completo.',
+      icon: '📦',
+      title: 'La caja de mudanza',
+      statement: 'Estás empujando una caja de mudanza de <strong>' + m + ' kg</strong> por el piso, a velocidad constante, con una fuerza horizontal de <strong>' + F + ' N</strong>.',
+      tip: '💡 "Velocidad constante" es la pista clave: aunque se mueva, no acelera, así que sigue estando en equilibrio. La fricción del piso debe frenarla con la misma fuerza con la que tú la empujas.',
       given: [['Masa (m)', m + ' kg'], ['Fuerza aplicada (F)', F + ' N']],
       correctForces: [
-        {type:'peso', magnitude:w, angleDeg:270},
-        {type:'normal', magnitude:w, angleDeg:90},
-        {type:'aplicada', magnitude:F, angleDeg:0},
-        {type:'friccion', magnitude:F, angleDeg:180}
+        {type:'peso', magnitude:w, angleDeg:270}, {type:'normal', magnitude:w, angleDeg:90},
+        {type:'aplicada', magnitude:F, angleDeg:0}, {type:'friccion', magnitude:F, angleDeg:180}
       ]
     };
   }
-  function genIncline(){
+  function genCartOnRamp(){
     var m = rnd(2, 8, 1), theta = rnd(20, 50, 0), w = +(m * G).toFixed(1);
     var rad = theta * Math.PI / 180;
     var N = +(w * Math.cos(rad)).toFixed(1);
     var T = +(w * Math.sin(rad)).toFixed(1);
     return {
-      title: 'Bloque en plano inclinado',
-      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> está en reposo sobre un plano inclinado sin fricción de <strong>' + theta + '°</strong>, sostenido por una cuerda paralela a la superficie del plano. Construye su DCL.',
-      given: [['Masa (m)', m + ' kg'], ['Ángulo del plano (θ)', theta + '°']],
+      icon: '🛒',
+      title: 'El carrito en la rampa',
+      statement: 'Dejas un carrito de <strong>' + m + ' kg</strong> detenido sobre una rampa sin fricción de <strong>' + theta + '°</strong>, sujeto por una cuerda paralela a la rampa para que no ruede.',
+      tip: '💡 Aquí conviene "inclinar la mirada": la Normal ya no apunta recto hacia arriba, sino perpendicular a la rampa. La cuerda sostiene al carrito jalando hacia arriba, siguiendo la rampa.',
+      given: [['Masa (m)', m + ' kg'], ['Ángulo de la rampa (θ)', theta + '°']],
       correctForces: [
-        {type:'peso', magnitude:w, angleDeg:270},
-        {type:'normal', magnitude:N, angleDeg:90 + theta},
-        {type:'tension', magnitude:T, angleDeg:theta}
+        {type:'peso', magnitude:w, angleDeg:270}, {type:'normal', magnitude:N, angleDeg:90 + theta}, {type:'tension', magnitude:T, angleDeg:theta}
       ]
     };
   }
-  function genAngledForce(){
+  function genSled(){
     var m = rnd(3, 10, 1), w = +(m * G).toFixed(1);
     var theta = rnd(15, 40, 0);
     var maxF = (0.7 * w) / Math.sin(theta * Math.PI / 180);
@@ -831,70 +906,114 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
     var N = +(w - F * Math.sin(theta * Math.PI / 180)).toFixed(1);
     if(N < 0.5) N = 0.5;
     return {
-      title: 'Fuerza aplicada en ángulo',
-      statement: 'Un bloque de masa <strong>' + m + ' kg</strong> está sobre una superficie horizontal sin fricción y recibe una fuerza aplicada de <strong>' + F + ' N</strong> que forma un ángulo de <strong>' + theta + '°</strong> sobre la horizontal. El bloque permanece en contacto con la superficie. Dibuja el DCL.',
+      icon: '🛷',
+      title: 'El trineo en la nieve',
+      statement: 'Jalas un trineo de <strong>' + m + ' kg</strong> con una cuerda que forma un ángulo de <strong>' + theta + '°</strong> sobre la horizontal, con una fuerza de <strong>' + F + ' N</strong> (sin fricción con la nieve).',
+      tip: '💡 Como jalas un poco "hacia arriba", ayudas a levantar el trineo: la Normal de la nieve se hace más chica que el peso, porque parte del peso ya lo sostiene tu cuerda.',
       given: [['Masa (m)', m + ' kg'], ['Fuerza aplicada (F)', F + ' N'], ['Ángulo (θ)', theta + '°']],
       correctForces: [
-        {type:'peso', magnitude:w, angleDeg:270},
-        {type:'aplicada', magnitude:F, angleDeg:theta},
-        {type:'normal', magnitude:N, angleDeg:90}
+        {type:'peso', magnitude:w, angleDeg:270}, {type:'aplicada', magnitude:F, angleDeg:theta}, {type:'normal', magnitude:N, angleDeg:90}
       ]
     };
   }
-  var TEMPLATES = [genHanging, genAtRest, genConstVel, genIncline, genAngledForce];
-  function genExercise(){ return TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)](); }
-
-  var exList = document.getElementById('exList');
-  var exResultant = document.getElementById('exResultant');
-  var exInst = new ForceCanvas(document.getElementById('exCanvas'), function(){
-    renderList(exList, exInst);
-    updateResultant(exResultant, exInst);
-  });
-  wireForceForm('ex', exInst, exList, exResultant);
-  document.getElementById('exClear').addEventListener('click', function(){ exInst.clear(); });
-
-  var exHistory = [], exIndex = -1, totalScore = 0, attempts = 0;
-
-  function loadExercise(){
-    var ex = exHistory[exIndex];
-    document.getElementById('exTitle').textContent = ex.title;
-    document.getElementById('exStatement').innerHTML = ex.statement;
-    document.getElementById('exGiven').innerHTML = ex.given.map(function(pair){
-      return '<div class="given-row"><span>' + pair[0] + '</span><strong>' + pair[1] + '</strong></div>';
-    }).join('');
-    exInst.clear();
-    var fb = document.getElementById('exFeedback');
-    fb.className = 'feedback'; fb.innerHTML = '';
-    document.getElementById('exCounter').textContent = 'Ejercicio ' + (exIndex + 1);
-    document.getElementById('prevExBtn').disabled = exIndex <= 0;
-    renderDots();
+  function genBackpackScale(){
+    var m = rnd(1, 8, 1), w = +(m * G).toFixed(1);
+    return {
+      icon: '🎒',
+      title: 'La mochila en la balanza',
+      statement: 'Cuelgas una mochila de <strong>' + m + ' kg</strong> de una balanza de resorte para pesarla. La mochila cuelga quieta.',
+      tip: '💡 El resorte se estira hasta jalar hacia arriba con la fuerza justa para equilibrar el peso: por eso la aguja de la balanza deja de moverse.',
+      given: [['Masa (m)', m + ' kg'], ['Gravedad (g)', '9.8 m/s²']],
+      correctForces: [ {type:'peso', magnitude:w, angleDeg:270}, {type:'elastica', magnitude:w, angleDeg:90} ]
+    };
   }
-  function renderDots(){
-    var dots = document.getElementById('exDots');
-    dots.innerHTML = '';
-    var count = Math.max(exHistory.length, 1);
-    for(var i = 0; i < count; i++){
-      var d = document.createElement('span');
-      if(i === exIndex) d.className = 'active';
-      dots.appendChild(d);
+  function genElevatorUp(){
+    var m = rnd(40, 90, 0), a = rnd(0.5, 3, 1), w = +(m * G).toFixed(1);
+    var N = +(m * (G + a)).toFixed(1);
+    return {
+      icon: '🛗',
+      title: 'El ascensor que acelera hacia arriba',
+      statement: 'Estás de pie dentro de un ascensor que empieza a subir, acelerando hacia arriba a <strong>' + a + ' m/s²</strong>. Tu masa es <strong>' + m + ' kg</strong>.',
+      tip: '💡 Cuando el ascensor acelera hacia arriba, el piso te empuja más fuerte de lo normal (por eso te "sientes más pesado" un instante). Usa ΣF = m·a: N − W = m·a.',
+      given: [['Masa (m)', m + ' kg'], ['Aceleración (a)', a + ' m/s²']],
+      correctForces: [ {type:'peso', magnitude:w, angleDeg:270}, {type:'normal', magnitude:N, angleDeg:90} ]
+    };
+  }
+  function genElevatorDown(){
+    var m = rnd(40, 90, 0), a = rnd(0.5, 3, 1), w = +(m * G).toFixed(1);
+    var N = +(m * (G - a)).toFixed(1);
+    return {
+      icon: '🛗',
+      title: 'El ascensor que empieza a bajar',
+      statement: 'El ascensor donde estás empieza a <strong>bajar</strong>, acelerando hacia abajo a <strong>' + a + ' m/s²</strong>. Tu masa es <strong>' + m + ' kg</strong>.',
+      tip: '💡 Esta vez pasa lo contrario: el piso te empuja con menos fuerza de lo normal, por eso sientes ese "vacío" en el estómago al bajar.',
+      given: [['Masa (m)', m + ' kg'], ['Aceleración (a)', a + ' m/s²']],
+      correctForces: [ {type:'peso', magnitude:w, angleDeg:270}, {type:'normal', magnitude:N, angleDeg:90} ]
+    };
+  }
+  function genPushWallFriction(){
+    var m = rnd(1, 5, 1), F = rnd(10, 40, 1), w = +(m * G).toFixed(1);
+    return {
+      icon: '🧱',
+      title: 'La tabla contra la pared',
+      statement: 'Empujas una tabla de <strong>' + m + ' kg</strong> horizontalmente contra una pared vertical con una fuerza de <strong>' + F + ' N</strong>, y esta se queda pegada, sin caer.',
+      tip: '💡 Aquí la fricción no es horizontal como de costumbre: actúa hacia arriba, evitando que la gravedad la haga caer. La pared "devuelve" tu empujón como fuerza Normal.',
+      given: [['Masa (m)', m + ' kg'], ['Fuerza aplicada (F)', F + ' N']],
+      correctForces: [
+        {type:'peso', magnitude:w, angleDeg:270}, {type:'aplicada', magnitude:F, angleDeg:0},
+        {type:'normal', magnitude:F, angleDeg:180}, {type:'friccion', magnitude:w, angleDeg:90}
+      ]
+    };
+  }
+  function genPictureFrameRopes(){
+    var m = rnd(1, 6, 1), theta = rnd(20, 50, 0), w = +(m * G).toFixed(1);
+    var rad = theta * Math.PI / 180;
+    var T = +(w / (2 * Math.cos(rad))).toFixed(1);
+    return {
+      icon: '🖼️',
+      title: 'El cuadro con dos cuerdas',
+      statement: 'Un cuadro de <strong>' + m + ' kg</strong> cuelga del techo sostenido por dos cuerdas idénticas, cada una inclinada <strong>' + theta + '°</strong> respecto a la vertical.',
+      tip: '💡 Por simetría, ambas cuerdas jalan con la misma fuerza. Entre las dos deben sostener todo el peso, así que cada una carga un poco más que la mitad (porque tiran en ángulo, no recto hacia arriba).',
+      given: [['Masa (m)', m + ' kg'], ['Ángulo de cada cuerda (θ)', theta + '°']],
+      correctForces: [
+        {type:'peso', magnitude:w, angleDeg:270},
+        {type:'tension', magnitude:T, angleDeg:90 - theta},
+        {type:'tension', magnitude:T, angleDeg:90 + theta}
+      ]
+    };
+  }
+  function genSlideNoRope(){
+    var m = rnd(2, 10, 1), theta = rnd(15, 55, 0), w = +(m * G).toFixed(1);
+    var N = +(w * Math.cos(theta * Math.PI / 180)).toFixed(1);
+    return {
+      icon: '🛝',
+      title: 'La caja en el tobogán',
+      statement: 'Sueltas una caja de <strong>' + m + ' kg</strong> en un tobogán sin fricción de <strong>' + theta + '°</strong> y esta empieza a deslizar hacia abajo. Dibuja las fuerzas que actúan sobre ella en ese instante.',
+      tip: '💡 Que esté acelerando no significa que le falten fuerzas por dibujar: solo hay dos fuerzas reales actuando (peso y Normal); su suma simplemente no da cero.',
+      given: [['Masa (m)', m + ' kg'], ['Ángulo del tobogán (θ)', theta + '°']],
+      correctForces: [ {type:'peso', magnitude:w, angleDeg:270}, {type:'normal', magnitude:N, angleDeg:90 + theta} ]
+    };
+  }
+  var TEMPLATES = [
+    genHangingPot, genBookOnTable, genPushingBox, genCartOnRamp, genSled,
+    genBackpackScale, genElevatorUp, genElevatorDown, genPushWallFriction,
+    genPictureFrameRopes, genSlideNoRope
+  ];
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
     }
+    return a;
   }
-  function newExercise(){
-    exHistory.push(genExercise());
-    exIndex = exHistory.length - 1;
-    loadExercise();
+  var EXAM_SIZE = 8;
+  function buildExamQuestions(){
+    return shuffle(TEMPLATES).slice(0, EXAM_SIZE).map(function(fn){ return fn(); });
   }
 
-  document.getElementById('prevExBtn').addEventListener('click', function(){
-    if(exIndex > 0){ exIndex--; loadExercise(); }
-  });
-  document.getElementById('nextExBtn').addEventListener('click', function(){
-    if(exIndex < exHistory.length - 1){ exIndex++; loadExercise(); }
-    else { newExercise(); }
-  });
-
-  function verify(ex, inst){
-    var studentForces = inst.forces.slice();
+  function verify(ex, studentForces){
+    studentForces = studentForces || [];
     var used = {};
     var points = 0;
     var details = [];
@@ -927,53 +1046,304 @@ footer .brand{justify-content:center; margin-bottom:10px; opacity:.9;}
       }
     });
     studentForces.forEach(function(sf, idx){
-      if(!used[idx]){
-        details.push({status:'extra', text:'Sobra una fuerza (' + FORCE_TYPES[sf.typeKey].label + ') que no corresponde a este problema.'});
-      }
+      if(!used[idx]){ details.push({status:'extra', text:'Sobra una fuerza (' + FORCE_TYPES[sf.typeKey].label + ') que no corresponde a este problema.'}); }
     });
     var pct = Math.round((points / ex.correctForces.length) * 100);
     return {pct: pct, details: details};
   }
 
-  document.getElementById('exVerify').addEventListener('click', function(){
-    var ex = exHistory[exIndex];
-    if(!ex) return;
-    var res = verify(ex, exInst);
-    attempts += 1; totalScore += res.pct;
-    document.getElementById('scoreDisplay').textContent = Math.round(totalScore / attempts) + '% promedio · ' + attempts + ' intento' + (attempts === 1 ? '' : 's');
+  /* ============ EXAM STATE (localStorage, one attempt) ============ */
+  var EXAM_KEY = 'dclLabExam_v1';
+  function loadExamState(){
+    try{
+      var raw = localStorage.getItem(EXAM_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+  function saveExamState(state){
+    try{ localStorage.setItem(EXAM_KEY, JSON.stringify(state)); }catch(e){ /* almacenamiento no disponible: el examen sigue funcionando en esta sesión */ }
+  }
 
-    var icons = {ok:'✓', warn:'△', missing:'✕', extra:'!'};
-    var listHtml = res.details.map(function(d){
-      return '<li><span class="fb-status">' + icons[d.status] + '</span> ' + d.text + '</li>';
-    }).join('');
-    var fb = document.getElementById('exFeedback');
-    fb.className = 'feedback show ' + (res.pct >= 100 ? 'good' : 'bad');
-    fb.innerHTML = '<strong>' + (res.pct >= 100 ? '¡Diagrama correcto! 100%' : 'Puntaje: ' + res.pct + '%') + '</strong><ul>' + listHtml + '</ul>';
+  var examList = document.getElementById('examList');
+  var examResultant = document.getElementById('examResultant');
+  var examInst = new ForceCanvas(document.getElementById('examCanvas'), function(){
+    renderList(examList, examInst);
+    updateResultant(examResultant, examInst);
+  });
+  wireForceForm('exam', examInst);
+  document.getElementById('examClearBtn').addEventListener('click', function(){ examInst.clear(); });
+
+  function setExamView(name){
+    ['examStartView','examProgressView','examResultsView'].forEach(function(id){
+      document.getElementById(id).classList.toggle('show', id === name);
+    });
+  }
+
+  function renderExamPage(){
+    var state = loadExamState();
+    if(!state){ setExamView('examStartView'); return; }
+    if(state.done){ renderResultsView(state); setExamView('examResultsView'); return; }
+    renderProgressView(state);
+    setExamView('examProgressView');
+  }
+
+  document.getElementById('startExamBtn').addEventListener('click', function(){
+    var state = { questions: buildExamQuestions(), answers: [], currentIndex: 0, done: false };
+    for(var i = 0; i < EXAM_SIZE; i++){ state.answers.push([]); }
+    saveExamState(state);
+    renderProgressView(state);
+    setExamView('examProgressView');
   });
 
-  /* swipe on exercise card (ignore swipes starting on the canvas, which is used for dragging vectors) */
-  (function(){
-    var card = document.getElementById('exCard');
-    var startX = 0, startY = 0, tracking = false;
-    card.addEventListener('touchstart', function(e){
-      if(e.target.closest('canvas')) { tracking = false; return; }
-      tracking = true;
-      startX = e.touches[0].clientX; startY = e.touches[0].clientY;
-    }, {passive:true});
-    card.addEventListener('touchend', function(e){
-      if(!tracking) return;
-      tracking = false;
-      var dx = e.changedTouches[0].clientX - startX;
-      var dy = e.changedTouches[0].clientY - startY;
-      if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){
-        if(dx < 0){ document.getElementById('nextExBtn').click(); }
-        else { document.getElementById('prevExBtn').click(); }
-      }
-    }, {passive:true});
-  })();
+  function renderProgressView(state){
+    var q = state.questions[state.currentIndex];
+    document.getElementById('examQCounter').textContent = 'Pregunta ' + (state.currentIndex + 1) + ' de ' + state.questions.length;
+    document.getElementById('examQTitle').textContent = q.title;
+    document.getElementById('examStatement').innerHTML = q.statement;
+    var iconEl = document.getElementById('examQIcon');
+    iconEl.textContent = q.icon || '🧲';
+    iconEl.style.animation = 'none'; void iconEl.offsetWidth; iconEl.style.animation = '';
+    document.getElementById('examTip').innerHTML = q.tip || '';
+    document.getElementById('examGiven').innerHTML = q.given.map(function(pair){
+      return '<div class="given-row"><span>' + pair[0] + '</span><strong>' + pair[1] + '</strong></div>';
+    }).join('');
+    var fillPct = Math.round(((state.currentIndex) / (state.questions.length - 1 || 1)) * 100);
+    document.getElementById('examProgressFill').style.width = fillPct + '%';
+    examInst.setForces(state.answers[state.currentIndex]);
+    document.getElementById('examPrevBtn').disabled = state.currentIndex === 0;
+    document.getElementById('examNextBtn').textContent = (state.currentIndex === state.questions.length - 1) ? 'Finalizar examen' : 'Siguiente →';
 
-  /* boot first exercise */
-  newExercise();
+    var dots = document.getElementById('examDots');
+    dots.innerHTML = '';
+    state.questions.forEach(function(_, i){
+      var d = document.createElement('span');
+      if(i === state.currentIndex) d.className = 'current';
+      else if(state.answers[i] && state.answers[i].length > 0) d.className = 'answered';
+      dots.appendChild(d);
+    });
+  }
+
+  function currentSerializedForces(){
+    return examInst.forces.map(function(f){
+      return { typeKey:f.typeKey, label:f.label, magnitude:f.magnitude, angleDeg:f.angleDeg, color:f.color };
+    });
+  }
+
+  document.getElementById('examPrevBtn').addEventListener('click', function(){
+    var state = loadExamState();
+    if(!state || state.done) return;
+    state.answers[state.currentIndex] = currentSerializedForces();
+    if(state.currentIndex > 0){ state.currentIndex--; }
+    saveExamState(state);
+    renderProgressView(state);
+  });
+
+  document.getElementById('examNextBtn').addEventListener('click', function(){
+    var state = loadExamState();
+    if(!state || state.done) return;
+    state.answers[state.currentIndex] = currentSerializedForces();
+    if(state.currentIndex < state.questions.length - 1){
+      state.currentIndex++;
+      saveExamState(state);
+      renderProgressView(state);
+    } else {
+      finalizeExam(state);
+    }
+  });
+
+  function finalizeExam(state){
+    var results = state.questions.map(function(q, i){
+      var r = verify(q, state.answers[i] || []);
+      return { title: q.title, pct: r.pct, details: r.details };
+    });
+    var overall = Math.round(results.reduce(function(s, r){ return s + r.pct; }, 0) / results.length);
+    state.done = true;
+    state.results = results;
+    state.overall = overall;
+    state.finishedAt = new Date().toISOString();
+    saveExamState(state);
+    renderResultsView(state);
+    setExamView('examResultsView');
+  }
+
+  var STATUS_ICON = {ok:'✓', warn:'△', missing:'✕', extra:'!'};
+  var STATUS_CLASS = {ok:'status-ok', warn:'status-warn', missing:'status-missing', extra:'status-extra'};
+
+  function renderResultsView(state){
+    var badge = document.getElementById('examScoreBadge');
+    var pass = state.overall >= 70;
+    badge.className = 'score-badge ' + (pass ? 'good' : 'bad');
+    animateCountUp(document.getElementById('examScoreNum'), state.overall);
+    document.getElementById('examVerdictTitle').textContent = pass ? '¡Buen dominio del tema!' : 'Sigue practicando';
+    document.getElementById('examVerdictText').textContent = pass
+      ? 'Identificaste correctamente la mayoría de las fuerzas de cada problema.'
+      : 'Revisa las fuerzas que fallaste abajo y practica esos casos en el simulador.';
+
+    var list = document.getElementById('examResultsList');
+    list.innerHTML = state.results.map(function(r, i){
+      var items = r.details.map(function(d){
+        return '<li><span class="fb-status ' + STATUS_CLASS[d.status] + '">' + STATUS_ICON[d.status] + '</span> ' + d.text + '</li>';
+      }).join('');
+      return '<div class="q-result"><div class="q-result-head"><span>Pregunta ' + (i + 1) + ' — ' + r.title + '</span><span>' + r.pct + '%</span></div><ul>' + items + '</ul></div>';
+    }).join('');
+
+    var shareBtn = document.getElementById('shareCartillaBtn');
+    if(navigator.share){ shareBtn.style.display = 'inline-flex'; } else { shareBtn.style.display = 'none'; }
+
+    if(pass){ launchConfetti(); }
+  }
+
+  function animateCountUp(el, target){
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced){ el.textContent = target + '%'; return; }
+    var start = 0, duration = 900, startTime = null;
+    function step(ts){
+      if(!startTime) startTime = ts;
+      var progress = Math.min((ts - startTime) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(start + (target - start) * eased) + '%';
+      if(progress < 1){ requestAnimationFrame(step); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function launchConfetti(){
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced) return;
+    var canvas = document.getElementById('confettiCanvas');
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+    var colors = ['#FFD166', '#FF6B6B', '#4ECDC4', '#95E06C', '#C084FC'];
+    var pieces = [];
+    for(var i = 0; i < 90; i++){
+      pieces.push({
+        x: Math.random() * window.innerWidth,
+        y: -20 - Math.random() * 200,
+        w: 6 + Math.random() * 5,
+        h: 8 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2 + Math.random() * 3,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * 360,
+        vr: -6 + Math.random() * 12
+      });
+    }
+    var start = null, dur = 2600;
+    function frame(ts){
+      if(!start) start = ts;
+      var elapsed = ts - start;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      pieces.forEach(function(p){
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      if(elapsed < dur){ requestAnimationFrame(frame); }
+      else { ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ============ CARTILLA IMAGE (canvas -> PNG) ============ */
+  function buildReportCanvas(state){
+    var W = 720, PAD = 40;
+    var rowH = 30;
+    var extraLinesPerQ = state.results.reduce(function(sum, r){ return sum + r.details.length; }, 0);
+    var H = 300 + state.results.length * 46 + extraLinesPerQ * 20 + 60;
+    var scale = 2;
+    var canvas = document.createElement('canvas');
+    canvas.width = W * scale; canvas.height = H * scale;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = '#F6F1E3'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#1E2A22'; ctx.lineWidth = 2; ctx.strokeRect(6, 6, W - 12, H - 12);
+
+    ctx.fillStyle = '#1E2A22';
+    ctx.font = '700 22px Georgia, serif';
+    ctx.fillText('DCL·Lab — Cartilla de resultados', PAD, 56);
+    ctx.font = '12px monospace';
+    ctx.fillStyle = '#6b6250';
+    var dateStr = new Date(state.finishedAt).toLocaleString();
+    ctx.fillText(dateStr, PAD, 76);
+
+    var pass = state.overall >= 70;
+    ctx.fillStyle = pass ? '#2f9e58' : '#b23b3b';
+    ctx.font = '700 40px monospace';
+    ctx.fillText(state.overall + '%', PAD, 130);
+    ctx.font = '600 14px sans-serif';
+    ctx.fillText(pass ? 'Buen dominio del tema' : 'Sigue practicando', PAD + 130, 122);
+
+    ctx.strokeStyle = '#c9c0a6';
+    ctx.beginPath(); ctx.moveTo(PAD, 150); ctx.lineTo(W - PAD, 150); ctx.stroke();
+
+    var y = 180;
+    ctx.textBaseline = 'alphabetic';
+    state.results.forEach(function(r, i){
+      ctx.fillStyle = '#1E2A22';
+      ctx.font = '700 14px sans-serif';
+      ctx.fillText((i + 1) + '. ' + r.title, PAD, y);
+      ctx.fillStyle = r.pct >= 100 ? '#2f9e58' : (r.pct > 0 ? '#a6790f' : '#b23b3b');
+      ctx.font = '700 14px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(r.pct + '%', W - PAD, y);
+      ctx.textAlign = 'left';
+      y += 20;
+      ctx.font = '12px sans-serif';
+      r.details.forEach(function(d){
+        ctx.fillStyle = d.status === 'ok' ? '#2f9e58' : (d.status === 'missing' ? '#b23b3b' : '#7a5a17');
+        var icon = STATUS_ICON[d.status];
+        var line = icon + ' ' + d.text;
+        ctx.fillText(line.length > 92 ? line.slice(0, 90) + '…' : line, PAD + 14, y);
+        y += 18;
+      });
+      y += 12;
+    });
+
+    ctx.fillStyle = '#8a8064';
+    ctx.font = '11px monospace';
+    ctx.fillText('Generado en DCL·Lab · un solo intento por dispositivo', PAD, H - 20);
+
+    return canvas;
+  }
+
+  document.getElementById('downloadCartillaBtn').addEventListener('click', function(){
+    var state = loadExamState();
+    if(!state || !state.done) return;
+    var canvas = buildReportCanvas(state);
+    canvas.toBlob(function(blob){
+      if(!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'cartilla-dcl-lab.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+    }, 'image/png');
+  });
+
+  document.getElementById('shareCartillaBtn').addEventListener('click', function(){
+    var state = loadExamState();
+    if(!state || !state.done) return;
+    var canvas = buildReportCanvas(state);
+    canvas.toBlob(function(blob){
+      if(!blob) return;
+      try{
+        var file = new File([blob], 'cartilla-dcl-lab.png', {type:'image/png'});
+        if(navigator.canShare && navigator.canShare({files:[file]})){
+          navigator.share({files:[file], title:'Mi cartilla DCL·Lab', text:'Resultado de mi examen de Diagramas de Cuerpo Libre'}).catch(function(){});
+          return;
+        }
+      }catch(err){ /* sin soporte para compartir archivos, se descarga en su lugar */ }
+      document.getElementById('downloadCartillaBtn').click();
+    }, 'image/png');
+  });
 
 })();
 </script>
